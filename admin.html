@@ -19,6 +19,9 @@ h3{color:#075e43}
 .msg{font-size:14px;overflow-wrap:anywhere}
 .item{padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0}
 img,video{max-width:100%;border-radius:8px}
+.edit-btn{background:#2563eb}
+.delete-btn{background:#dc2626}
+.cancel-btn{background:#64748b}
 </style>
 </head>
 <body>
@@ -64,10 +67,11 @@ img,video{max-width:100%;border-radius:8px}
 </div>
 
 <div class="card">
-<h3>নিউজ ও নোটিশ প্রকাশ</h3>
+<h3 id="postFormHeading">নিউজ ও নোটিশ প্রকাশ</h3>
 <input id="postTitle" placeholder="নিউজ বা নোটিশের শিরোনাম">
 <textarea id="postContent" placeholder="বিস্তারিত লিখুন"></textarea>
-<button onclick="addPost()">প্রকাশ করুন</button>
+<button id="postSubmitBtn" onclick="addPost()">প্রকাশ করুন</button>
+<button id="cancelEditBtn" class="cancel-btn hidden" onclick="cancelEdit()">এডিট বাতিল</button>
 <p id="postMessage" class="msg"></p>
 </div>
 
@@ -82,7 +86,6 @@ img,video{max-width:100%;border-radius:8px}
 <button onclick="loadGallery()">গ্যালারি রিফ্রেশ</button>
 <div id="galleryList"></div>
 </div>
-
 </div>
 </main>
 
@@ -91,6 +94,8 @@ const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
 const SUPABASE_KEY="sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR";
 const ADMIN_EMAIL="iamfarhan.bd@gmail.com";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let editingPostId=null;
 
 function el(id){return document.getElementById(id)}
 function msg(id,text){el(id).textContent=text}
@@ -172,8 +177,7 @@ async function uploadGallery(){
   const url=await uploadFile(file);
   const type=file.type.startsWith("video/")?"video":"image";
   const {error}=await db.from("site_gallery").insert({
-   file_url:url,
-   file_type:type
+   file_url:url,file_type:type
   });
   if(error)throw error;
   msg("galleryMessage","ফাইল আপলোড হয়েছে!");
@@ -186,33 +190,103 @@ async function addPost(){
  const title=el("postTitle").value.trim();
  const content=el("postContent").value.trim();
  if(!title||!content){msg("postMessage","শিরোনাম ও বিস্তারিত লিখুন।");return;}
- const {error}=await db.from("site_posts").insert({title,content});
- if(error){msg("postMessage","প্রকাশ হয়নি: "+error.message);return;}
- msg("postMessage","নিউজ/নোটিশ প্রকাশিত হয়েছে!");
+
+ let result;
+ if(editingPostId!==null){
+  result=await db.from("site_posts")
+   .update({title,content})
+   .eq("Id",editingPostId);
+ }else{
+  result=await db.from("site_posts").insert({title,content});
+ }
+
+ if(result.error){
+  msg("postMessage","সংরক্ষণ হয়নি: "+result.error.message);
+  return;
+ }
+
+ msg("postMessage",editingPostId!==null?"নোটিশ আপডেট হয়েছে!":"নিউজ/নোটিশ প্রকাশিত হয়েছে!");
+ cancelEdit();
+ await loadPosts();
+}
+
+function editPost(id,title,content){
+ editingPostId=id;
+ el("postTitle").value=title||"";
+ el("postContent").value=content||"";
+ el("postFormHeading").textContent="নোটিশ এডিট করুন";
+ el("postSubmitBtn").textContent="পরিবর্তন সংরক্ষণ";
+ el("cancelEditBtn").classList.remove("hidden");
+ msg("postMessage","নোটিশ পরিবর্তন করে সংরক্ষণ করুন।");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelEdit(){
+ editingPostId=null;
  el("postTitle").value="";
  el("postContent").value="";
+ el("postFormHeading").textContent="নিউজ ও নোটিশ প্রকাশ";
+ el("postSubmitBtn").textContent="প্রকাশ করুন";
+ el("cancelEditBtn").classList.add("hidden");
+}
+
+async function deletePost(id){
+ if(!confirm("আপনি কি এই নোটিশটি স্থায়ীভাবে মুছে ফেলতে চান?"))return;
+
+ const {error}=await db.from("site_posts").delete().eq("Id",id);
+ if(error){
+  alert("মুছে ফেলা যায়নি: "+error.message);
+  return;
+ }
+ if(editingPostId===id)cancelEdit();
+ alert("নোটিশ মুছে ফেলা হয়েছে।");
  await loadPosts();
 }
 
 async function loadPosts(){
- const {data,error}=await db.from("site_posts").select("*").order("id",{ascending:false});
+ const {data,error}=await db.from("site_posts")
+  .select('*').order("Id",{ascending:false});
+
  if(error){el("postList").textContent="তালিকা লোড হয়নি: "+error.message;return;}
+
  el("postList").replaceChildren();
- (data||[]).forEach(p=>{
+
+ if(!data||data.length===0){
+  el("postList").textContent="এখনো কোনো নোটিশ নেই।";
+  return;
+ }
+
+ data.forEach(p=>{
   const box=document.createElement("div");
   box.className="item";
+
   const h=document.createElement("h4");
   h.textContent=p.title||"";
+
   const t=document.createElement("p");
   t.textContent=p.content||"";
-  box.append(h,t);
+
+  const edit=document.createElement("button");
+  edit.className="edit-btn";
+  edit.textContent="এডিট করুন";
+  edit.onclick=()=>editPost(p.Id,p.title,p.content);
+
+  const del=document.createElement("button");
+  del.className="delete-btn";
+  del.textContent="ডিলিট করুন";
+  del.onclick=()=>deletePost(p.Id);
+
+  box.append(h,t,edit,del);
   el("postList").append(box);
  });
 }
 
 async function loadGallery(){
- const {data,error}=await db.from("site_gallery").select("*").order("id",{ascending:false});
+ const {data,error}=await db.from("site_gallery")
+  .select("*").order("id",{ascending:false});
+
  if(error){el("galleryList").textContent="গ্যালারি লোড হয়নি: "+error.message;return;}
+
  el("galleryList").replaceChildren();
  (data||[]).forEach(item=>{
   const box=document.createElement("div");
