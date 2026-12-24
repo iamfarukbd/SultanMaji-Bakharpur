@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#075e43;color:white;padding:20px;text-align:center}
+main{max-width:900px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;margin-bottom:16px;border-radius:12px;box-shadow:0 2px 10px #0001}
+h2{margin-top:0;color:#075e43}
+input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#08784f;color:white;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#065d3e}
+.hidden{display:none}
+.note{font-size:13px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>অ্যাডমিন প্যানেল</h1>
+<p>নির্বাচনী ওয়েবসাইট পরিচালনা</p>
+</header>
+
+<main>
+<div class="card" id="login">
+<h2>অ্যাডমিন লগইন</h2>
+<input type="email" id="email" placeholder="অ্যাডমিন ইমেইল">
+<input type="password" id="password" placeholder="পাসওয়ার্ড">
+<button onclick="loginAdmin()">লগইন</button>
+<p class="note">নিরাপদ লগইনের ব্যবস্থা ডেটাবেজ সংযোগের পর চালু হবে।</p>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="card">
+<h2>ড্যাশবোর্ড</h2>
+<p>স্বাগতম, অ্যাডমিন!</p>
+<button onclick="logoutAdmin()">লগআউট</button>
+</div>
+
+<div class="card">
+<h2>প্রার্থীর তথ্য</h2>
+<input id="candidate" placeholder="প্রার্থীর নাম">
+<textarea id="intro" placeholder="প্রার্থীর পরিচিতি"></textarea>
+<input id="symbol" placeholder="নির্বাচনী প্রতীক">
+<button onclick="saveInfo()">তথ্য সংরক্ষণ</button>
+</div>
+
+<div class="card">
+<h2>নতুন নোটিশ</h2>
+<input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
+<textarea id="noticeText" placeholder="নোটিশের বিস্তারিত"></textarea>
+<button onclick="addNotice()">নোটিশ যোগ করুন</button>
+<div id="notices"></div>
+</div>
+
+<div class="card">
+<h2>ওয়েবসাইট দেখুন</h2>
+<a href="index.html">মূল ওয়েবসাইটে ফিরে যান</a>
+</div>
+</div>
+</main>
+
+<script>
+function loginAdmin(){
+const email=document.getElementById('email').value.trim();
+const password=document.getElementById('password').value;
+if(email==='iamfarhan.bd@gmail.com' && password===''){
+alert('পাসওয়ার্ড দিতে হবে।');
+return;
+}
+alert('এটি প্রাথমিক ডেমো। নিরাপদ লগইন এখনো সংযুক্ত হয়নি।');
+}
+function logoutAdmin(){
+document.getElementById('dashboard').classList.add('hidden');
+document.getElementById('login').classList.remove('hidden');
+}
+function saveInfo(){
+localStorage.setItem('candidate',document.getElementById('candidate').value);
+localStorage.setItem('intro',document.getElementById('intro').value);
+localStorage.setItem('symbol',document.getElementById('symbol').value);
+alert('এই ডিভাইসে তথ্য সংরক্ষিত হয়েছে।');
+}
+function addNotice(){
+const title=document.getElementById('noticeTitle').value;
+const body=document.getElementById('noticeText').value;
+if(!title||!body){alert('শিরোনাম ও বিস্তারিত লিখুন');return;}
+const list=JSON.parse(localStorage.getItem('notices')||'[]');
+list.push({title,body});
+localStorage.setItem('notices',JSON.stringify(list));
+showNotices();
+document.getElementById('noticeTitle').value='';
+document.getElementById('noticeText').value='';
+}
+function showNotices(){
+const list=JSON.parse(localStorage.getItem('notices')||'[]');
+document.getElementById('notices').innerHTML=list.map(n=>'<p><b>'+escapeText(n.title)+'</b><br>'+escapeText(n.body)+'</p>').join('');
+}
+function escapeText(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
