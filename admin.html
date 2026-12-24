@@ -6,13 +6,19 @@
 <title>Admin Panel</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial;background:#f1f5f9;margin:0;color:#172033}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;color:#172033}
 header{background:#075e43;color:white;padding:20px;text-align:center}
-main{max-width:700px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px}
-input,textarea,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px;font-size:16px}
-button{background:#08784f;color:white;border:0;font-weight:bold}
+main{max-width:750px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
+input,textarea,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#08784f;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
 .hidden{display:none}
+h3{color:#075e43}
+.msg{font-size:14px;overflow-wrap:anywhere}
+.item{padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0}
+img,video{max-width:100%;border-radius:8px}
 </style>
 </head>
 <body>
@@ -27,7 +33,7 @@ button{background:#08784f;color:white;border:0;font-weight:bold}
 <input id="email" type="email" placeholder="ইমেইল">
 <input id="password" type="password" placeholder="পাসওয়ার্ড">
 <button onclick="login()">লগইন</button>
-<p id="message"></p>
+<p id="message" class="msg"></p>
 </div>
 
 <div id="panel" class="hidden">
@@ -42,62 +48,181 @@ button{background:#08784f;color:white;border:0;font-weight:bold}
 <input id="candidate" placeholder="প্রার্থীর নাম">
 <textarea id="intro" placeholder="প্রার্থীর পরিচিতি"></textarea>
 <input id="symbol" placeholder="নির্বাচনী প্রতীক">
+<label>প্রার্থীর ছবি</label>
+<input id="candidatePhoto" type="file" accept="image/*">
+<button onclick="uploadCandidatePhoto()">ছবি আপলোড</button>
+<p id="photoMessage" class="msg"></p>
 <button onclick="saveInfo()">তথ্য সংরক্ষণ</button>
-<p id="saveMessage"></p>
+<p id="saveMessage" class="msg"></p>
 </div>
+
+<div class="card">
+<h3>গ্যালারিতে ছবি ও ভিডিও</h3>
+<input id="galleryFile" type="file" accept="image/*,video/*">
+<button onclick="uploadGallery()">আপলোড করুন</button>
+<p id="galleryMessage" class="msg"></p>
+</div>
+
+<div class="card">
+<h3>নিউজ ও নোটিশ প্রকাশ</h3>
+<input id="postTitle" placeholder="নিউজ বা নোটিশের শিরোনাম">
+<textarea id="postContent" placeholder="বিস্তারিত লিখুন"></textarea>
+<button onclick="addPost()">প্রকাশ করুন</button>
+<p id="postMessage" class="msg"></p>
+</div>
+
+<div class="card">
+<h3>প্রকাশিত নিউজ ও নোটিশ</h3>
+<button onclick="loadPosts()">তালিকা রিফ্রেশ</button>
+<div id="postList"></div>
+</div>
+
+<div class="card">
+<h3>গ্যালারি</h3>
+<button onclick="loadGallery()">গ্যালারি রিফ্রেশ</button>
+<div id="galleryList"></div>
+</div>
+
 </div>
 </main>
 
 <script>
-const SUPABASE_URL = "https://hwcajmwiuhxhhlgirrbk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR";
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const ADMIN_EMAIL = "iamfarhan.bd@gmail.com";
+const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
+const SUPABASE_KEY="sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR";
+const ADMIN_EMAIL="iamfarhan.bd@gmail.com";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function el(id){return document.getElementById(id)}
+function msg(id,text){el(id).textContent=text}
 
 async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
-
+ const email=el("email").value.trim();
+ const password=el("password").value;
  if(email.toLowerCase()!==ADMIN_EMAIL){
-  msg.textContent="এই ইমেইল অ্যাডমিন হিসেবে অনুমোদিত নয়।";
+  msg("message","এই ইমেইল অ্যাডমিন হিসেবে অনুমোদিত নয়।");
   return;
  }
-
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent="লগইন হয়নি: "+error.message;return;}
+ if(error){msg("message","লগইন হয়নি: "+error.message);return;}
  await showPanel();
 }
 
 async function showPanel(){
- const {data}=await db.auth.getUser();
- if(!data.user || data.user.email.toLowerCase()!==ADMIN_EMAIL)return;
+ const {data,error}=await db.auth.getUser();
+ if(error||!data.user||data.user.email.toLowerCase()!==ADMIN_EMAIL)return;
 
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("panel").classList.remove("hidden");
- document.getElementById("welcome").textContent="স্বাগতম, "+data.user.email;
+ el("loginBox").classList.add("hidden");
+ el("panel").classList.remove("hidden");
+ msg("welcome","স্বাগতম, "+data.user.email);
 
- const {data:rows,error}=await db.from("site_content").select("*");
- if(error){
-  document.getElementById("saveMessage").textContent="তথ্য লোড হয়নি: "+error.message;
-  return;
- }
- rows.forEach(row=>{
-  if(row.content_key==="candidate")document.getElementById("candidate").value=row.content_value||"";
-  if(row.content_key==="intro")document.getElementById("intro").value=row.content_value||"";
-  if(row.content_key==="symbol")document.getElementById("symbol").value=row.content_value||"";
+ const {data:rows,error:loadError}=await db.from("site_content").select("*");
+ if(loadError){msg("saveMessage","তথ্য লোড হয়নি: "+loadError.message);return;}
+
+ (rows||[]).forEach(row=>{
+  if(row.content_key==="candidate")el("candidate").value=row.content_value||"";
+  if(row.content_key==="intro")el("intro").value=row.content_value||"";
+  if(row.content_key==="symbol")el("symbol").value=row.content_value||"";
  });
+ await loadPosts();
+ await loadGallery();
 }
 
 async function saveInfo(){
  const items=[
-  {content_key:"candidate",content_value:document.getElementById("candidate").value},
-  {content_key:"intro",content_value:document.getElementById("intro").value},
-  {content_key:"symbol",content_value:document.getElementById("symbol").value}
+  {content_key:"candidate",content_value:el("candidate").value},
+  {content_key:"intro",content_value:el("intro").value},
+  {content_key:"symbol",content_value:el("symbol").value}
  ];
  const {error}=await db.from("site_content").upsert(items,{onConflict:"content_key"});
- document.getElementById("saveMessage").textContent=
- error ? "সংরক্ষণ হয়নি: "+error.message : "তথ্য সংরক্ষিত হয়েছে!";
+ msg("saveMessage",error?"সংরক্ষণ হয়নি: "+error.message:"তথ্য সংরক্ষিত হয়েছে!");
+}
+
+async function uploadFile(file){
+ if(!file)throw new Error("আগে একটি ফাইল নির্বাচন করুন।");
+ const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
+ if(!allowed.includes(file.type))throw new Error("এই ফাইলের ধরন অনুমোদিত নয়।");
+ if(file.size>50*1024*1024)throw new Error("ফাইল ৫০ MB-এর বেশি হতে পারবে না।");
+
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path=Date.now()+"_"+safeName;
+ const {error}=await db.storage.from("site-media").upload(path,file);
+ if(error)throw error;
+ const {data}=db.storage.from("site-media").getPublicUrl(path);
+ return data.publicUrl;
+}
+
+async function uploadCandidatePhoto(){
+ try{
+  const file=el("candidatePhoto").files[0];
+  if(!file)throw new Error("ছবি নির্বাচন করুন।");
+  if(!file.type.startsWith("image/"))throw new Error("শুধু ছবি নির্বাচন করুন।");
+  const url=await uploadFile(file);
+  const {error}=await db.from("site_content").upsert(
+   {content_key:"candidate_photo",content_value:url},
+   {onConflict:"content_key"}
+  );
+  if(error)throw error;
+  msg("photoMessage","প্রার্থীর ছবি আপলোড ও সংরক্ষিত হয়েছে।");
+ }catch(e){msg("photoMessage","সমস্যা: "+e.message);}
+}
+
+async function uploadGallery(){
+ try{
+  const file=el("galleryFile").files[0];
+  const url=await uploadFile(file);
+  const type=file.type.startsWith("video/")?"video":"image";
+  const {error}=await db.from("site_gallery").insert({
+   file_url:url,
+   file_type:type
+  });
+  if(error)throw error;
+  msg("galleryMessage","ফাইল আপলোড হয়েছে!");
+  el("galleryFile").value="";
+  await loadGallery();
+ }catch(e){msg("galleryMessage","সমস্যা: "+e.message);}
+}
+
+async function addPost(){
+ const title=el("postTitle").value.trim();
+ const content=el("postContent").value.trim();
+ if(!title||!content){msg("postMessage","শিরোনাম ও বিস্তারিত লিখুন।");return;}
+ const {error}=await db.from("site_posts").insert({title,content});
+ if(error){msg("postMessage","প্রকাশ হয়নি: "+error.message);return;}
+ msg("postMessage","নিউজ/নোটিশ প্রকাশিত হয়েছে!");
+ el("postTitle").value="";
+ el("postContent").value="";
+ await loadPosts();
+}
+
+async function loadPosts(){
+ const {data,error}=await db.from("site_posts").select("*").order("id",{ascending:false});
+ if(error){el("postList").textContent="তালিকা লোড হয়নি: "+error.message;return;}
+ el("postList").replaceChildren();
+ (data||[]).forEach(p=>{
+  const box=document.createElement("div");
+  box.className="item";
+  const h=document.createElement("h4");
+  h.textContent=p.title||"";
+  const t=document.createElement("p");
+  t.textContent=p.content||"";
+  box.append(h,t);
+  el("postList").append(box);
+ });
+}
+
+async function loadGallery(){
+ const {data,error}=await db.from("site_gallery").select("*").order("id",{ascending:false});
+ if(error){el("galleryList").textContent="গ্যালারি লোড হয়নি: "+error.message;return;}
+ el("galleryList").replaceChildren();
+ (data||[]).forEach(item=>{
+  const box=document.createElement("div");
+  box.className="item";
+  const media=document.createElement(item.file_type==="video"?"video":"img");
+  media.src=item.file_url;
+  if(item.file_type==="video")media.controls=true;
+  box.append(media);
+  el("galleryList").append(box);
+ });
 }
 
 async function logout(){
