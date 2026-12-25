@@ -38,6 +38,18 @@ section>h2:after{content:"";display:block;width:55px;height:3px;background:var(-
 .countdown div{background:white;padding:17px 20px;border-radius:15px;text-align:center;min-width:85px;box-shadow:0 5px 18px #0000000b;border-bottom:3px solid var(--gold)}
 .countdown strong{display:block;font-size:29px;color:var(--green)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+/* আমার অঙ্গীকার */
+.pledge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pledge-item{background:#fff;border:1px solid #e5eadf;border-left:4px solid var(--gold);border-radius:14px;padding:20px;box-shadow:0 6px 20px #153c2a0c}
+.pledge-item summary{color:var(--green);font-size:18px;font-weight:800;cursor:pointer;list-style:none}
+.pledge-item summary::-webkit-details-marker{display:none}
+.pledge-item summary:after{content:"+";float:right;color:#b18a32;font-size:24px;line-height:1}
+.pledge-item[open] summary:after{content:"−"}
+.pledge-intro{margin:12px 0;color:#53665a}
+.pledge-point{border-top:1px solid #edf0e9;padding:10px 0;margin:0}
+.pledge-number{color:#b18a32;font-weight:800;margin-right:7px}
+
 .grid .card{text-align:center;margin:0;transition:.25s}
 .grid .card:hover{transform:translateY(-5px);box-shadow:0 12px 28px #153c2a18}
 .grid .card h3{color:var(--green);font-size:21px}
@@ -74,6 +86,7 @@ small{color:var(--muted)}
 .gallery-empty{text-align:center;padding:20px;color:var(--muted)}
 #voter .card{border-top:4px solid var(--gold)}
 #updates .card{padding:25px}
+
 @media(max-width:700px){
  header{padding:12px 5%}
  .brand{font-size:18px}
@@ -86,6 +99,7 @@ small{color:var(--muted)}
  section{padding:40px 17px}
  section>h2{font-size:25px}
  .grid{grid-template-columns:1fr}
+ .pledge-grid{grid-template-columns:1fr}
  .search-modes{grid-template-columns:1fr}
  .card{padding:20px}
  .countdown{gap:8px}
@@ -153,12 +167,64 @@ small{color:var(--muted)}
 </div>
 </section>
 
-<section>
+<section id="pledges">
 <h2>আমার অঙ্গীকার</h2>
-<div class="grid">
-<div class="card"><h3>জনসেবা</h3><p>এলাকার মানুষের পাশে থাকা।</p></div>
-<div class="card"><h3>উন্নয়ন</h3><p>এলাকার উন্নয়নমূলক কাজ।</p></div>
-<div class="card"><h3>স্বচ্ছতা</h3><p>জবাবদিহি ও স্বচ্ছতা বজায় রাখা।</p></div>
+<div class="pledge-grid">
+
+<details class="pledge-item">
+<summary>জনসেবা ও মানুষের পাশে থাকা</summary>
+<p class="pledge-intro">এলাকার মানুষের সুখে-দুঃখে পাশে থাকা, সবার কথা মনোযোগ দিয়ে শোনা এবং সামর্থ্য অনুযায়ী সহযোগিতা করা।</p>
+<p class="pledge-point"><span class="pledge-number">০১</span>সাধারণ মানুষের সমস্যা ও অভিযোগ মনোযোগ দিয়ে শুনব এবং সমাধানের উদ্যোগ নেব।</p>
+<p class="pledge-point"><span class="pledge-number">০২</span>অসহায়, দরিদ্র ও বিপদগ্রস্ত মানুষের পাশে দাঁড়ানোর চেষ্টা করব।</p>
+<p class="pledge-point"><span class="pledge-number">০৩</span>দল-মত নির্বিশেষে সকল মানুষের জন্য সমানভাবে কাজ করব।</p>
+</details>
+
+<details class="pledge-item">
+<summary>এলাকার উন্নয়ন</summary>
+<p class="pledge-intro">এলাকার প্রয়োজনীয় উন্নয়নমূলক কাজে উদ্যোগ নেওয়া এবং জনস্বার্থকে সর্বোচ্চ গুরুত্ব দেওয়া।</p>
+<p class="pledge-point"><span class="pledge-number">০১</span>এলাকার রাস্তা, ড্রেন ও যোগাযোগ ব্যবস্থার উন্নয়নে উদ্যোগ নেব।</p>
+<p class="pledge-point"><span class="pledge-number">০২</span>জনসাধারণের প্রয়োজনীয় উন্নয়নমূলক কাজ চিহ্নিত করে সংশ্লিষ্ট কর্তৃপক্ষের কাছে তুলে ধরব।</p>
+<p class="pledge-point"><span class="pledge-number">০৩</span>উন্নয়নমূলক কাজে এলাকাবাসীর মতামত ও অংশগ্রহণকে গুরুত্ব দেব।</p>
+</details>
+
+<details class="pledge-item">
+<summary>স্বচ্ছতা ও জবাবদিহি</summary>
+<p class="pledge-intro">দায়িত্ব পালনে সততা বজায় রাখা, কাজের স্বচ্ছতা নিশ্চিত করা এবং মানুষের কাছে জবাবদিহি করা।</p>
+<p class="pledge-point"><span class="pledge-number">০১</span>প্রতিটি দায়িত্ব সততা, নিষ্ঠা ও আন্তরিকতার সঙ্গে পালন করব।</p>
+<p class="pledge-point"><span class="pledge-number">০২</span>সরকারি সুযোগ-সুবিধা ও উন্নয়নমূলক কাজে স্বচ্ছতা বজায় রাখতে সচেষ্ট থাকব।</p>
+<p class="pledge-point"><span class="pledge-number">০৩</span>জনগণের মতামত ও অভিযোগকে গুরুত্ব দিয়ে জবাবদিহি নিশ্চিত করার চেষ্টা করব।</p>
+</details>
+
+<details class="pledge-item">
+<summary>নারী ও শিশুদের নিরাপত্তা</summary>
+<p class="pledge-intro">নারী ও শিশুদের নিরাপত্তা এবং অধিকার রক্ষায় সচেতন থাকব।</p>
+<p class="pledge-point"><span class="pledge-number">০১</span>নারী নির্যাতন, যৌতুক ও বাল্যবিবাহ প্রতিরোধে সামাজিক উদ্যোগ গ্রহণ করব।</p>
+<p class="pledge-point"><span class="pledge-number">০২</span>অসহায় ও নির্যাতিত নারীদের প্রয়োজনীয় সহায়তা পেতে সহযোগিতা করব।</p>
+<p class="pledge-point"><span class="pledge-number">০৩</span>শিশুদের নিরাপদ ও সুন্দর পরিবেশে বেড়ে ওঠার জন্য কাজ করব।</p>
+</details>
+
+<details class="pledge-item">
+<summary>মাদকমুক্ত ওয়ার্ড গড়ার অঙ্গীকার</summary>
+<p class="pledge-intro">নিজ ওয়ার্ডকে মাদকমুক্ত, নিরাপদ ও সুস্থ সমাজ হিসেবে গড়ে তুলতে সর্বাত্মক উদ্যোগ গ্রহণ করব।</p>
+<p class="pledge-point"><span class="pledge-number">০১</span>মাদক ব্যবসায়ী, মাদক সরবরাহকারী ও কারবারিদের বিরুদ্ধে আইনানুগ ব্যবস্থা গ্রহণে প্রশাসন ও আইনশৃঙ্খলা রক্ষাকারী বাহিনীকে সহযোগিতা করব।</p>
+<p class="pledge-point"><span class="pledge-number">০২</span>মাদক বিক্রির স্থান ও মাদকসেবনের আড্ডা চিহ্নিত করে সংশ্লিষ্ট কর্তৃপক্ষকে অবহিত করব।</p>
+<p class="pledge-point"><span class="pledge-number">০৩</span>মাদকাসক্ত ব্যক্তিদের ঘৃণা বা অবহেলা না করে চিকিৎসা, কাউন্সেলিং ও পুনর্বাসনের মাধ্যমে স্বাভাবিক জীবনে ফিরিয়ে আনতে সহযোগিতা করব।</p>
+<p class="pledge-point"><span class="pledge-number">০৪</span>তরুণ ও কিশোরদের মাদকের ভয়াবহতা সম্পর্কে সচেতন করতে নিয়মিত সভা ও প্রচারণার উদ্যোগ নেব।</p>
+<p class="pledge-point"><span class="pledge-number">০৫</span>শিক্ষাপ্রতিষ্ঠান, ধর্মীয় প্রতিষ্ঠান, সামাজিক সংগঠন ও অভিভাবকদের সম্পৃক্ত করে মাদকবিরোধী সামাজিক আন্দোলন গড়ে তুলব।</p>
+<p class="pledge-point"><span class="pledge-number">০৬</span>মাদক ব্যবসা ও মাদকসেবনের ক্ষেত্রে কোনো ধরনের প্রভাব বা পক্ষপাতিত্বকে প্রশ্রয় না দিয়ে আইনানুগ ব্যবস্থা গ্রহণে সহযোগিতা করব।</p>
+<p class="pledge-point"><span class="pledge-number">০৭</span>মাদকাসক্তির কারণে বিপর্যস্ত পরিবারগুলোর পাশে দাঁড়াব এবং প্রয়োজনীয় সহায়তার ব্যবস্থা করতে উদ্যোগ নেব।</p>
+<p class="pledge-point"><span class="pledge-number">০৮</span>যুবসমাজকে খেলাধুলা, সাংস্কৃতিক কর্মকাণ্ড, শিক্ষা ও ইতিবাচক সামাজিক কাজে সম্পৃক্ত করার উদ্যোগ নেব।</p>
+</details>
+
+<details class="pledge-item">
+<summary>কৃষি ও পরিবেশ সংরক্ষণ</summary>
+<p class="pledge-intro">কৃষকদের কৃষি-সংক্রান্ত সরকারি সুযোগ-সুবিধা পেতে সহযোগিতা করব।</p>
+<p class="pledge-point"><span class="pledge-number">০১</span>কৃষিপণ্য পরিবহনের রাস্তা উন্নয়নে উদ্যোগ নেব।</p>
+<p class="pledge-point"><span class="pledge-number">০২</span>বৃক্ষরোপণ ও পরিবেশ সংরক্ষণে সামাজিক কার্যক্রম পরিচালনা করব।</p>
+<p class="pledge-point"><span class="pledge-number">০৩</span>জলাবদ্ধতা ও পরিবেশ দূষণ রোধে কার্যকর উদ্যোগ গ্রহণ করব।</p>
+<p class="pledge-point"><span class="pledge-number">০৪</span>খাল, জলাশয় ও প্রাকৃতিক পরিবেশ রক্ষায় জনসচেতনতা সৃষ্টি করব।</p>
+</details>
+
 </div>
 </section>
 
@@ -232,7 +298,7 @@ small{color:var(--muted)}
 
 <script>
 const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
-const SUPABASE_KEY="sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR";
+const SUPABASE_KEY="sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxJCR";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let candidateName="মো: সুলতান মাঝি";
