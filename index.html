@@ -78,6 +78,7 @@ small{color:var(--muted)}
 .notice h3{margin:5px 0 10px;color:var(--green)}
 .notice p{white-space:pre-wrap;line-height:1.8}
 .notice-image{width:100%;max-height:420px;object-fit:contain;background:#f4f4f4;border-radius:12px;margin:10px 0;display:block}
+.gallery-preview{max-width:620px;margin:0 auto}
 .gallery-item{background:white;border-radius:15px;padding:10px;box-shadow:0 5px 20px #0000000c;overflow:hidden}
 .gallery-item img,.gallery-item video{width:100%;height:230px;object-fit:cover;border-radius:10px;display:block}
 .gallery-empty{text-align:center;padding:20px;color:var(--muted)}
@@ -220,12 +221,17 @@ small{color:var(--muted)}
 <a class="btn" target="_blank" rel="noopener" href="https://maps.app.goo.gl/panzGJBj5xX4nWwK8?g_st=ac">ভোটকেন্দ্রের Google Maps লোকেশন</a>
 </div>
 </section>
+
 <section id="gallery">
 <h2>ছবি ও ভিডিও গ্যালারি</h2>
-<div id="publicGallery" class="grid">
+<div id="publicGallery" class="gallery-preview">
 <p class="gallery-empty">গ্যালারি লোড হচ্ছে...</p>
 </div>
+<p style="text-align:center;margin:22px 0 0">
+<a class="btn" href="gallery.html">আরও ছবি দেখুন</a>
+</p>
 </section>
+
 <section id="updates">
 <h2>সংবাদ ও আপডেট</h2>
 <div id="noticeList" class="card">নোটিশ লোড হচ্ছে...</div>
@@ -276,7 +282,7 @@ small{color:var(--muted)}
 </footer>
 <script>
 const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
-const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3Y2FqbXdpdWh4aGhsZ2lycmJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzQxOTksImV4cCI6MjExMzYxMDE5OX0.ptydyPTcLP1Xp_DluYTpMxD6bB_25GC8WxYpHqjoBoQ";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhbGciOiJIUzI1NiIsInR5cCI6ImFub24iLCJpYXQiOjE3OTgwMzQxOTksImV4cCI6MjExMzYxMDE5OX0.ptydyPTcLP1Xp_DluYTpMxD6bB_25GC8WxYpHqjoBoQ";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let candidateName="মো: সুলতান মাঝি";
 let candidatePhoto="candidate.jpg";
@@ -325,36 +331,44 @@ async function loadSiteContent(){
 }
 $("heroPhoto").onerror=()=>{$("heroPhoto").src="candidate.jpg"};
 $("aboutPhoto").onerror=()=>{$("aboutPhoto").src="candidate.jpg"};
+
 async function loadPublicGallery(){
  const gallery=$("publicGallery");
  try{
-  const {data,error}=await client.from("site_gallery").select("id,file_url,file_type").order("id",{ascending:false});
+  const {data,error}=await client.from("site_gallery")
+   .select("id,file_url,file_type")
+   .order("id",{ascending:false})
+   .limit(1);
   if(error)throw error;
   gallery.replaceChildren();
   if(!data||!data.length){
    gallery.innerHTML='<p class="gallery-empty">এখনো কোনো ছবি বা ভিডিও প্রকাশ করা হয়নি।</p>';
    return;
   }
-  data.forEach(item=>{
-   const box=document.createElement("div");
-   box.className="gallery-item";
-   if(item.file_type==="video"){
-    const video=document.createElement("video");
-    video.src=item.file_url;video.controls=true;video.preload="metadata";
-    box.appendChild(video);
-   }else{
-    const img=document.createElement("img");
-    img.src=item.file_url;img.alt="গ্যালারির ছবি";img.loading="lazy";
-    img.onerror=()=>{img.alt="ছবি লোড করা যায়নি"};
-    box.appendChild(img);
-   }
-   gallery.appendChild(box);
-  });
+  const item=data[0];
+  const box=document.createElement("div");
+  box.className="gallery-item";
+  if(item.file_type==="video"){
+   const video=document.createElement("video");
+   video.src=item.file_url;
+   video.controls=true;
+   video.preload="metadata";
+   box.appendChild(video);
+  }else{
+   const img=document.createElement("img");
+   img.src=item.file_url;
+   img.alt="সর্বশেষ গ্যালারির ছবি";
+   img.loading="lazy";
+   img.onerror=()=>{img.alt="ছবি লোড করা যায়নি"};
+   box.appendChild(img);
+  }
+  gallery.appendChild(box);
  }catch(error){
   console.error("Gallery load error:",error);
   gallery.innerHTML='<p class="gallery-empty">গ্যালারি লোড করা যায়নি। পরে আবার চেষ্টা করুন।</p>';
  }
 }
+
 const message=$("lookupMessage");
 const resultBox=$("slipResult");
 document.querySelectorAll(".search-mode").forEach(button=>{
