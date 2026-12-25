@@ -6,7 +6,6 @@
 <title>মো: সুলতান মাঝি | বাখরপুর</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f7f8f4;color:#17372b}
@@ -38,8 +37,11 @@ label{font-weight:600}
 .slip-photo{width:115px;height:140px;object-fit:cover;display:block;margin:12px auto;border:3px solid #e4c477;border-radius:8px}
 #slipResult p{padding:7px;border-bottom:1px solid #eee;margin:0}
 #slipResult .slip-note{text-align:center;font-size:12px}
+#symbolDisplay{text-align:center;margin:15px}
+#symbolDisplay img{max-width:100px;max-height:100px;object-fit:contain;display:block;margin:8px auto}
 footer{background:#062f24;color:white;text-align:center;padding:25px}
 small{color:#68766f}
+.notice{border-bottom:1px solid #eee;padding:12px 0}
 @media(max-width:700px){
 .menu{display:block}
 nav{display:none;position:absolute;top:58px;left:0;right:0;background:#073c2d;padding:20px;flex-direction:column}
@@ -56,8 +58,8 @@ body *{visibility:hidden!important}
 }
 </style>
 </head>
-
 <body>
+
 <header>
 <div class="brand">SultanMaji.Bakharpur</div>
 <button class="menu" id="menuToggle">☰</button>
@@ -71,11 +73,10 @@ body *{visibility:hidden!important}
 </header>
 
 <main>
-
 <section class="hero" id="home">
 <p>জনসেবাই অঙ্গীকার</p>
-<img class="candidate-photo" src="candidate.jpg" alt="মো: সুলতান মাঝি">
-<h1>মো: সুলতান মাঝি</h1>
+<img class="candidate-photo" id="heroPhoto" src="candidate.jpg" alt="প্রার্থীর ছবি">
+<h1 id="heroCandidate">মো: সুলতান মাঝি</h1>
 <h2>মেম্বার পদপ্রার্থী</h2>
 <p>১২ নং চান্দ্রা ইউনিয়ন · ২ নং ওয়ার্ড<br>চাঁদপুর সদর, চাঁদপুর</p>
 <p>নির্বাচন ২০২৭ · ২১ জানুয়ারি ২০২৭</p>
@@ -96,15 +97,16 @@ body *{visibility:hidden!important}
 <section id="about">
 <h2>প্রার্থীর পরিচিতি</h2>
 <div class="card">
-<img class="about-photo" src="candidate.jpg" alt="সুলতান মাঝির ছবি">
-<h3 style="text-align:center">মো: সুলতান মাঝি</h3>
-<p>একজন সমাজকর্মী হিসেবে এলাকার মানুষের পাশে থাকার প্রত্যয় নিয়ে এগিয়ে চলা।</p>
+<img class="about-photo" id="aboutPhoto" src="candidate.jpg" alt="প্রার্থীর ছবি">
+<h3 style="text-align:center" id="aboutCandidate">মো: সুলতান মাঝি</h3>
+<p id="candidateIntro">একজন সমাজকর্মী হিসেবে এলাকার মানুষের পাশে থাকার প্রত্যয় নিয়ে এগিয়ে চলা।</p>
 <p>পিতার নাম: আব্দুল কাশেম মাঝি</p>
 <p>মাতার নাম: আফিয়া খাতুন</p>
 <p>জন্ম তারিখ: ২৫ আগস্ট ১৯৭৩</p>
 <p>শিক্ষাগত যোগ্যতা: এস.এস.সি</p>
 <p>পেশা: সমাজকর্মী</p>
 <p>বৈবাহিক অবস্থা: বিবাহিত</p>
+<div id="symbolDisplay"></div>
 </div>
 </section>
 
@@ -136,7 +138,6 @@ body *{visibility:hidden!important}
 <p style="text-align:center">ভোটার তথ্য</p>
 <h2>ভোটার স্লিপ অনুসন্ধান</h2>
 <p style="text-align:center">নিজের ভোটার নম্বর ও জন্মতারিখ দিয়ে অনুসন্ধান করুন।</p>
-
 <form id="lookupForm" class="lookup-form">
 <label>ভোটার নম্বর</label>
 <input id="voterNo" type="text" inputmode="numeric" placeholder="ভোটার নম্বর লিখুন" required>
@@ -144,7 +145,6 @@ body *{visibility:hidden!important}
 <input id="voterDob" type="date" required>
 <button class="btn" type="submit">স্লিপ খুঁজুন</button>
 </form>
-
 <p id="lookupMessage" role="status"></p>
 <div id="slipResult" hidden></div>
 <p style="text-align:center"><small>এটি প্রার্থীর পক্ষ থেকে দেওয়া সহায়ক স্লিপ; নির্বাচন কমিশনের সরকারি স্লিপ নয়।</small></p>
@@ -155,11 +155,10 @@ body *{visibility:hidden!important}
 <h2>যোগাযোগ</h2>
 <p style="text-align:center">আপনার মতামত ও পরামর্শ স্বাগত।</p>
 </section>
-
 </main>
 
 <footer>
-<strong>মো: সুলতান মাঝি</strong>
+<strong id="footerCandidate">মো: সুলতান মাঝি</strong>
 <p>মেম্বার পদপ্রার্থী · ২০২৭</p>
 </footer>
 
@@ -168,23 +167,86 @@ const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
 const SUPABASE_KEY="sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-document.getElementById("menuToggle").onclick=()=>{
- document.getElementById("nav").classList.toggle("open");
-};
+let candidateName="মো: সুলতান মাঝি";
+let candidatePhoto="candidate.jpg";
+let candidateSymbol="প্রতীক পরে ঘোষণা করা হবে";
+let symbolImage="";
+
+const $=id=>document.getElementById(id);
+
+$("menuToggle").onclick=()=>{$("nav").classList.toggle("open")};
 
 function countdown(){
  const target=new Date("2027-01-21T00:00:00+06:00").getTime();
  const diff=Math.max(0,target-Date.now());
- document.getElementById("days").textContent=Math.floor(diff/86400000);
- document.getElementById("hours").textContent=Math.floor(diff%86400000/3600000);
- document.getElementById("minutes").textContent=Math.floor(diff%3600000/60000);
- document.getElementById("seconds").textContent=Math.floor(diff%60000/1000);
+ $("days").textContent=Math.floor(diff/86400000);
+ $("hours").textContent=Math.floor(diff%86400000/3600000);
+ $("minutes").textContent=Math.floor(diff%3600000/60000);
+ $("seconds").textContent=Math.floor(diff%60000/1000);
 }
 countdown();
 setInterval(countdown,1000);
 
-const message=document.getElementById("lookupMessage");
-const resultBox=document.getElementById("slipResult");
+async function loadSiteContent(){
+ try{
+  const {data,error}=await client.from("site_content")
+   .select("content_key,content_value");
+
+  if(error)throw error;
+
+  const values={};
+  (data||[]).forEach(row=>values[row.content_key]=row.content_value||"");
+
+  if(values.candidate){
+   candidateName=values.candidate;
+  }
+
+  if(values.candidate_photo){
+   candidatePhoto=values.candidate_photo;
+  }
+
+  if(values.symbol){
+   candidateSymbol=values.symbol;
+  }
+
+  if(values.symbol_image){
+   symbolImage=values.symbol_image;
+  }
+
+  $("heroCandidate").textContent=candidateName;
+  $("aboutCandidate").textContent=candidateName;
+  $("footerCandidate").textContent=candidateName;
+
+  if(values.intro){
+   $("candidateIntro").textContent=values.intro;
+  }
+
+  $("heroPhoto").src=candidatePhoto;
+  $("aboutPhoto").src=candidatePhoto;
+
+  $("symbolDisplay").replaceChildren();
+
+  const symbolTitle=document.createElement("h3");
+  symbolTitle.textContent="নির্বাচনী প্রতীক: "+(candidateSymbol||"প্রতীক পরে ঘোষণা করা হবে");
+  $("symbolDisplay").appendChild(symbolTitle);
+
+  if(symbolImage){
+   const img=document.createElement("img");
+   img.src=symbolImage;
+   img.alt="নির্বাচনী প্রতীক";
+   $("symbolDisplay").appendChild(img);
+  }
+
+ }catch(error){
+  console.error("Site content load error:",error);
+ }
+}
+
+$("heroPhoto").onerror=()=>{$("heroPhoto").src="candidate.jpg"};
+$("aboutPhoto").onerror=()=>{$("aboutPhoto").src="candidate.jpg"};
+
+const message=$("lookupMessage");
+const resultBox=$("slipResult");
 
 function addRow(parent,label,value){
  if(value===null||value===undefined||String(value).trim()==="")return;
@@ -203,16 +265,25 @@ function renderSlip(data){
  resultBox.appendChild(h);
 
  const photo=document.createElement("img");
- photo.src="candidate.jpg";
- photo.alt="মো: সুলতান মাঝি";
+ photo.src=candidatePhoto;
+ photo.alt=candidateName;
  photo.className="slip-photo";
- photo.onerror=()=>{photo.alt="প্রার্থীর ছবি পাওয়া যায়নি";};
+ photo.onerror=()=>{photo.style.display="none"};
  resultBox.appendChild(photo);
 
- addRow(resultBox,"প্রার্থীর নাম","মো: সুলতান মাঝি");
+ addRow(resultBox,"প্রার্থীর নাম",candidateName);
  addRow(resultBox,"নির্বাচন","১২ নং চান্দ্রা ইউনিয়ন পরিষদ নির্বাচন - ২০২৭");
  addRow(resultBox,"ওয়ার্ড","২ নং ওয়ার্ড");
- addRow(resultBox,"নির্বাচনী প্রতীক","প্রতীক পরে ঘোষণা করা হবে");
+ addRow(resultBox,"নির্বাচনী প্রতীক",candidateSymbol||"প্রতীক পরে ঘোষণা করা হবে");
+
+ if(symbolImage){
+  const symbolImg=document.createElement("img");
+  symbolImg.src=symbolImage;
+  symbolImg.alt="নির্বাচনী প্রতীক";
+  symbolImg.style.cssText="width:70px;height:70px;object-fit:contain;display:block;margin:8px auto";
+  resultBox.appendChild(symbolImg);
+ }
+
  addRow(resultBox,"ভোটারের নাম",data.voter_name);
  addRow(resultBox,"ক্রমিক নম্বর",data.serial_no);
  addRow(resultBox,"ভোটার নম্বর",data.voter_no);
@@ -232,21 +303,18 @@ function renderSlip(data){
  resultBox.hidden=false;
 }
 
-document.getElementById("lookupForm").addEventListener("submit",async e=>{
+$("lookupForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- const voterNo=document.getElementById("voterNo").value.trim();
- const dob=document.getElementById("voterDob").value;
+ const voterNo=$("voterNo").value.trim();
+ const dob=$("voterDob").value;
 
  message.textContent="খোঁজা হচ্ছে...";
  resultBox.hidden=true;
 
  try{
   const {data,error}=await client.rpc("lookup_voter_slip",{
-   p_data:{
-    voter_no:voterNo,
-    dob:dob
-   }
+   p_data:{voter_no:voterNo,dob:dob}
   });
 
   if(error)throw error;
@@ -265,8 +333,8 @@ document.getElementById("lookupForm").addEventListener("submit",async e=>{
  }
 });
 
-(async()=>{
- const list=document.getElementById("noticeList");
+async function loadNotices(){
+ const list=$("noticeList");
 
  try{
   const {data,error}=await client.from("site_posts")
@@ -284,17 +352,27 @@ document.getElementById("lookupForm").addEventListener("submit",async e=>{
 
   data.forEach(n=>{
    const article=document.createElement("article");
+   article.className="notice";
+
    const h=document.createElement("h3");
-   const p=document.createElement("p");
    h.textContent=n.title||"নোটিশ";
+
+   const p=document.createElement("p");
    p.textContent=n.content||"";
+
    article.append(h,p);
    list.appendChild(article);
   });
 
- }catch(e){
+ }catch(error){
   list.textContent="নোটিশ লোড করা যায়নি।";
+  console.error(error);
  }
+}
+
+(async()=>{
+ await loadSiteContent();
+ await loadNotices();
 })();
 </script>
 </body>
