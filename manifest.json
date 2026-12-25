@@ -1,0 +1,23 @@
+{
+  "name": "সুলতান মাঝি",
+  "short_name": "সুলতান মাঝি",
+  "description": "মো: সুলতান মাঝির নির্বাচনী ওয়েবসাইট",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#006a3c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/candidate.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/candidate.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
