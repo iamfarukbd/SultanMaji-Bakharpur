@@ -6,7 +6,6 @@
 <title>মো: সুলতান মাঝি | বাখরপুর</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f7f8f4;color:#17372b}
@@ -29,10 +28,16 @@ h2{text-align:center;color:#0b543d}
 .countdown strong{display:block;font-size:25px;color:#07543b}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .grid .card{text-align:center}
-input{width:100%;padding:13px;border:1px solid #cbd8ce;border-radius:6px;font:inherit;margin:7px 0 14px}
+input,select{width:100%;padding:13px;border:1px solid #cbd8ce;border-radius:6px;font:inherit;margin:7px 0 14px;background:white}
 label{font-weight:600}
 .lookup-form{max-width:500px;margin:20px auto;text-align:left}
+.search-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.search-mode{padding:12px 5px;border:1px solid #b8c9bd;border-radius:7px;background:#f5f8f5;color:#174331;font-family:inherit;font-size:14px;cursor:pointer}
+.search-mode.active{background:#07543b;color:white;border-color:#07543b}
 #lookupMessage{text-align:center;color:#9a5b16;font-weight:bold;min-height:25px}
+#searchResults{max-width:550px;margin:15px auto}
+.match-item{width:100%;padding:13px;margin:6px 0;text-align:left;background:#f3f7f3;border:1px solid #d5e0d7;border-radius:7px;font:inherit;color:#17372b;cursor:pointer}
+.match-item strong{display:block;color:#07543b}
 #slipResult{max-width:550px;margin:20px auto;padding:20px;border:2px dashed #0b543d;background:white;border-radius:8px}
 #slipResult h3{text-align:center;color:#0b543d}
 .slip-photo{width:115px;height:140px;object-fit:cover;display:block;margin:12px auto;border:3px solid #e4c477;border-radius:8px}
@@ -42,7 +47,11 @@ label{font-weight:600}
 #symbolDisplay img{max-width:100px;max-height:100px;object-fit:contain;display:block;margin:8px auto}
 footer{background:#062f24;color:white;text-align:center;padding:25px}
 small{color:#68766f}
-.notice{border-bottom:1px solid #eee;padding:12px 0}
+.notice{border-bottom:1px solid #eee;padding:16px 0}
+.notice:last-child{border-bottom:0}
+.notice h3{margin:5px 0 10px;color:#07543b}
+.notice p{white-space:pre-wrap;line-height:1.8}
+.notice-image{width:100%;max-height:420px;object-fit:contain;background:#f4f4f4;border-radius:9px;margin:10px 0;display:block}
 .gallery-item{background:white;border-radius:12px;padding:10px;box-shadow:0 5px 20px #0000000c;overflow:hidden}
 .gallery-item img,.gallery-item video{width:100%;height:230px;object-fit:cover;border-radius:8px;display:block}
 .gallery-empty{text-align:center;padding:20px;color:#68766f}
@@ -52,6 +61,7 @@ nav{display:none;position:absolute;top:58px;left:0;right:0;background:#073c2d;pa
 nav.open{display:flex}
 .hero h1{font-size:32px}
 .grid{grid-template-columns:1fr}
+.search-modes{grid-template-columns:1fr}
 }
 @media print{
 @page{size:A5 portrait;margin:10mm}
@@ -62,7 +72,6 @@ body *{visibility:hidden!important}
 }
 </style>
 </head>
-
 <body>
 <header>
 <div class="brand">SultanMaji.Bakharpur</div>
@@ -149,15 +158,38 @@ body *{visibility:hidden!important}
 <div class="card">
 <p style="text-align:center">ভোটার তথ্য</p>
 <h2>ভোটার স্লিপ অনুসন্ধান</h2>
-<p style="text-align:center">নিজের ভোটার নম্বর ও জন্মতারিখ দিয়ে অনুসন্ধান করুন।</p>
+<p style="text-align:center">যেকোনো একটি পদ্ধতি বেছে নিয়ে অনুসন্ধান করুন।</p>
+
 <form id="lookupForm" class="lookup-form">
-<label>ভোটার নম্বর</label>
-<input id="voterNo" type="text" inputmode="numeric" placeholder="ভোটার নম্বর লিখুন" required>
+<label>সার্চ পদ্ধতি</label>
+<div class="search-modes">
+<button type="button" class="search-mode active" data-mode="name">নাম দিয়ে</button>
+<button type="button" class="search-mode" data-mode="id">ভোটার আইডি দিয়ে</button>
+<button type="button" class="search-mode" data-mode="dob">জন্মতারিখ দিয়ে</button>
+</div>
+
+<div id="nameField">
+<label>ভোটারের নাম</label>
+<input id="voterName" type="text" placeholder="ভোটারের নাম লিখুন">
+</div>
+
+<div id="idField" hidden>
+<label>ভোটার আইডি নম্বর</label>
+<input id="voterNo" type="text" inputmode="numeric" placeholder="ভোটার আইডি নম্বর লিখুন">
+</div>
+
+<div id="dobField" hidden>
+<label>ভোটারের নাম</label>
+<input id="dobName" type="text" placeholder="আগে নাম লিখুন">
 <label>জন্মতারিখ</label>
-<input id="voterDob" type="date" required>
+<input id="voterDob" type="date">
+</div>
+
 <button class="btn" type="submit">স্লিপ খুঁজুন</button>
 </form>
+
 <p id="lookupMessage" role="status"></p>
+<div id="searchResults"></div>
 <div id="slipResult" hidden></div>
 <p style="text-align:center"><small>এটি প্রার্থীর পক্ষ থেকে দেওয়া সহায়ক স্লিপ; নির্বাচন কমিশনের সরকারি স্লিপ নয়।</small></p>
 </div>
@@ -183,6 +215,7 @@ let candidateName="মো: সুলতান মাঝি";
 let candidatePhoto="candidate.jpg";
 let candidateSymbol="প্রতীক পরে ঘোষণা করা হবে";
 let symbolImage="";
+let searchMode="name";
 
 const $=id=>document.getElementById(id);
 
@@ -201,43 +234,30 @@ setInterval(countdown,1000);
 
 async function loadSiteContent(){
  try{
-  const {data,error}=await client.from("site_content")
-   .select("content_key,content_value");
-
+  const {data,error}=await client.from("site_content").select("content_key,content_value");
   if(error)throw error;
-
   const values={};
   (data||[]).forEach(row=>values[row.content_key]=row.content_value||"");
-
   if(values.candidate)candidateName=values.candidate;
   if(values.candidate_photo)candidatePhoto=values.candidate_photo;
   if(values.symbol)candidateSymbol=values.symbol;
   if(values.symbol_image)symbolImage=values.symbol_image;
-
   $("heroCandidate").textContent=candidateName;
   $("aboutCandidate").textContent=candidateName;
   $("footerCandidate").textContent=candidateName;
-
   if(values.intro)$("candidateIntro").textContent=values.intro;
-
   $("heroPhoto").src=candidatePhoto;
   $("aboutPhoto").src=candidatePhoto;
-
   $("symbolDisplay").replaceChildren();
-
   const symbolTitle=document.createElement("h3");
   symbolTitle.textContent="নির্বাচনী প্রতীক: "+(candidateSymbol||"প্রতীক পরে ঘোষণা করা হবে");
   $("symbolDisplay").appendChild(symbolTitle);
-
   if(symbolImage){
    const img=document.createElement("img");
-   img.src=symbolImage;
-   img.alt="নির্বাচনী প্রতীক";
+   img.src=symbolImage;img.alt="নির্বাচনী প্রতীক";
    $("symbolDisplay").appendChild(img);
   }
- }catch(error){
-  console.error("Site content load error:",error);
- }
+ }catch(error){console.error("Site content load error:",error)}
 }
 
 $("heroPhoto").onerror=()=>{$("heroPhoto").src="candidate.jpg"};
@@ -245,40 +265,28 @@ $("aboutPhoto").onerror=()=>{$("aboutPhoto").src="candidate.jpg"};
 
 async function loadPublicGallery(){
  const gallery=$("publicGallery");
-
  try{
   const {data,error}=await client.from("site_gallery")
-   .select("id,file_url,file_type")
-   .order("id",{ascending:false});
-
+   .select("id,file_url,file_type").order("id",{ascending:false});
   if(error)throw error;
-
   gallery.replaceChildren();
-
-  if(!data||data.length===0){
+  if(!data||!data.length){
    gallery.innerHTML='<p class="gallery-empty">এখনো কোনো ছবি বা ভিডিও প্রকাশ করা হয়নি।</p>';
    return;
   }
-
   data.forEach(item=>{
    const box=document.createElement("div");
    box.className="gallery-item";
-
    if(item.file_type==="video"){
     const video=document.createElement("video");
-    video.src=item.file_url;
-    video.controls=true;
-    video.preload="metadata";
+    video.src=item.file_url;video.controls=true;video.preload="metadata";
     box.appendChild(video);
    }else{
     const img=document.createElement("img");
-    img.src=item.file_url;
-    img.alt="গ্যালারির ছবি";
-    img.loading="lazy";
-    img.onerror=()=>{img.alt="ছবি লোড করা যায়নি";};
+    img.src=item.file_url;img.alt="গ্যালারির ছবি";img.loading="lazy";
+    img.onerror=()=>{img.alt="ছবি লোড করা যায়নি"};
     box.appendChild(img);
    }
-
    gallery.appendChild(box);
   });
  }catch(error){
@@ -289,6 +297,20 @@ async function loadPublicGallery(){
 
 const message=$("lookupMessage");
 const resultBox=$("slipResult");
+
+document.querySelectorAll(".search-mode").forEach(button=>{
+ button.addEventListener("click",()=>{
+  searchMode=button.dataset.mode;
+  document.querySelectorAll(".search-mode").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  $("nameField").hidden=searchMode!=="name";
+  $("idField").hidden=searchMode!=="id";
+  $("dobField").hidden=searchMode!=="dob";
+  message.textContent="";
+  $("searchResults").replaceChildren();
+  resultBox.hidden=true;
+ });
+});
 
 function addRow(parent,label,value){
  if(value===null||value===undefined||String(value).trim()==="")return;
@@ -301,15 +323,12 @@ function addRow(parent,label,value){
 
 function renderSlip(data){
  resultBox.replaceChildren();
-
  const h=document.createElement("h3");
  h.textContent="ভোটার স্লিপ";
  resultBox.appendChild(h);
 
  const photo=document.createElement("img");
- photo.src=candidatePhoto;
- photo.alt=candidateName;
- photo.className="slip-photo";
+ photo.src=candidatePhoto;photo.alt=candidateName;photo.className="slip-photo";
  photo.onerror=()=>{photo.style.display="none"};
  resultBox.appendChild(photo);
 
@@ -320,8 +339,7 @@ function renderSlip(data){
 
  if(symbolImage){
   const symbolImg=document.createElement("img");
-  symbolImg.src=symbolImage;
-  symbolImg.alt="নির্বাচনী প্রতীক";
+  symbolImg.src=symbolImage;symbolImg.alt="নির্বাচনী প্রতীক";
   symbolImg.style.cssText="width:70px;height:70px;object-fit:contain;display:block;margin:8px auto";
   resultBox.appendChild(symbolImg);
  }
@@ -337,78 +355,135 @@ function renderSlip(data){
  resultBox.appendChild(note);
 
  const btn=document.createElement("button");
- btn.className="btn";
- btn.textContent="স্লিপ প্রিন্ট করুন";
+ btn.className="btn";btn.textContent="স্লিপ প্রিন্ট করুন";
  btn.onclick=()=>window.print();
  resultBox.appendChild(btn);
-
  resultBox.hidden=false;
+}
+
+function showMatches(rows){
+ const container=$("searchResults");
+ container.replaceChildren();
+
+ if(!rows||rows.length===0){
+  message.textContent="কোনো তথ্য পাওয়া যায়নি। আবার যাচাই করুন।";
+  return;
+ }
+
+ if(rows.length===1){
+  message.textContent="";
+  renderSlip(rows[0]);
+  return;
+ }
+
+ message.textContent="একাধিক নাম পাওয়া গেছে। সঠিক ব্যক্তির নাম নির্বাচন করুন।";
+
+ rows.forEach(person=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="match-item";
+
+  const name=document.createElement("strong");
+  name.textContent=person.voter_name||"নাম পাওয়া যায়নি";
+  const details=document.createElement("span");
+  details.textContent="ক্রমিক নম্বর: "+(person.serial_no||"—")+" | আইডি: "+(person.voter_no||"—");
+
+  button.append(name,details);
+  button.onclick=()=>{
+   container.replaceChildren();
+   message.textContent="";
+   renderSlip(person);
+  };
+  container.appendChild(button);
+ });
 }
 
 $("lookupForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
- const voterNo=$("voterNo").value.trim();
- const dob=$("voterDob").value;
-
  message.textContent="খোঁজা হচ্ছে...";
+ $("searchResults").replaceChildren();
  resultBox.hidden=true;
 
- try{
-  const {data,error}=await client.rpc("lookup_voter_slip",{
-   p_data:{voter_no:voterNo,dob:dob}
-  });
+ const payload={};
 
-  if(error)throw error;
+ if(searchMode==="name"){
+  const name=$("voterName").value.trim();
+  if(!name){message.textContent="ভোটারের নাম লিখুন।";return;}
+  payload.voter_name=name;
+ }
 
-  if(!data){
-   message.textContent="তথ্য পাওয়া যায়নি। ভোটার নম্বর ও জন্মতারিখ যাচাই করুন।";
+ if(searchMode==="id"){
+  const id=$("voterNo").value.trim();
+  if(!id){message.textContent="ভোটার আইডি নম্বর লিখুন।";return;}
+  payload.voter_no=id;
+ }
+
+ if(searchMode==="dob"){
+  const name=$("dobName").value.trim();
+  const dob=$("voterDob").value;
+  if(!name||!dob){
+   message.textContent="নাম ও জন্মতারিখ দুটোই লিখুন।";
    return;
   }
+  payload.voter_name=name;
+  payload.dob=dob;
+ }
 
-  message.textContent="";
-  renderSlip(data);
-
+ try{
+  const {data,error}=await client.rpc("lookup_voter_slip_search",{
+   p_data:payload
+  });
+  if(error)throw error;
+  showMatches(data);
  }catch(error){
-  console.error("Voter lookup error:",error);
+  console.error("Voter search error:",error);
   message.textContent="অনুসন্ধানে সমস্যা: "+(error.message||"আবার চেষ্টা করুন।");
  }
 });
 
 async function loadNotices(){
  const list=$("noticeList");
-
  try{
   const {data,error}=await client.from("site_posts")
-   .select("Id,title,content,created_at")
+   .select("Id,title,content,created_at,image_url")
    .order("created_at",{ascending:false});
-
   if(error)throw error;
-
   list.replaceChildren();
-
   if(!data||!data.length){
    list.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";
    return;
   }
-
   data.forEach(n=>{
    const article=document.createElement("article");
    article.className="notice";
-
    const h=document.createElement("h3");
    h.textContent=n.title||"নোটিশ";
+   article.appendChild(h);
+
+   if(n.image_url){
+    const img=document.createElement("img");
+    img.className="notice-image";
+    img.src=n.image_url;
+    img.alt=n.title||"সংবাদ বা নোটিশের ছবি";
+    img.loading="lazy";
+    img.onerror=()=>{img.style.display="none"};
+    article.appendChild(img);
+   }
 
    const p=document.createElement("p");
    p.textContent=n.content||"";
+   article.appendChild(p);
 
-   article.append(h,p);
+   if(n.created_at){
+    const date=document.createElement("small");
+    date.textContent="প্রকাশের তারিখ: "+new Date(n.created_at).toLocaleDateString("bn-BD");
+    article.appendChild(date);
+   }
    list.appendChild(article);
   });
-
  }catch(error){
   list.textContent="নোটিশ লোড করা যায়নি।";
-  console.error(error);
+  console.error("Notice load error:",error);
  }
 }
 
