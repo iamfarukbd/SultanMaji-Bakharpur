@@ -27,12 +27,14 @@ label{display:block;margin-top:12px;font-weight:bold}
 </style>
 </head>
 <body>
+
 <header>
 <h2>অ্যাডমিন প্যানেল</h2>
 <p>নির্বাচনী ওয়েবসাইট পরিচালনা</p>
 </header>
 
 <main>
+
 <div class="card" id="loginBox">
 <h3>অ্যাডমিন লগইন</h3>
 <input id="email" type="email" placeholder="ইমেইল">
@@ -42,6 +44,7 @@ label{display:block;margin-top:12px;font-weight:bold}
 </div>
 
 <div id="panel" class="hidden">
+
 <div class="card">
 <h3>ড্যাশবোর্ড</h3>
 <p id="welcome"></p>
@@ -106,10 +109,12 @@ label{display:block;margin-top:12px;font-weight:bold}
 </div>
 
 <div class="card">
-<h3>গ্যালারি</h3>
+<h3>গ্যালারি পরিচালনা</h3>
 <button onclick="loadGallery()">গ্যালারি রিফ্রেশ</button>
+<p class="msg">যে ছবি বা ভিডিও মুছতে চান, সেটির নিচে ডিলিট করুন চাপুন।</p>
 <div id="galleryList"></div>
 </div>
+
 </div>
 </main>
 
@@ -121,8 +126,13 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let editingPostId=null;
 
-function el(id){return document.getElementById(id)}
-function msg(id,text){el(id).textContent=text}
+function el(id){
+ return document.getElementById(id);
+}
+
+function msg(id,text){
+ el(id).textContent=text;
+}
 
 async function login(){
  const email=el("email").value.trim();
@@ -134,10 +144,12 @@ async function login(){
  }
 
  const {error}=await db.auth.signInWithPassword({email,password});
+
  if(error){
   msg("message","লগইন হয়নি: "+error.message);
   return;
  }
+
  await showPanel();
 }
 
@@ -200,6 +212,7 @@ async function uploadFile(file){
  const path=Date.now()+"_"+safeName;
 
  const {error}=await db.storage.from("site-media").upload(path,file);
+
  if(error)throw error;
 
  const {data}=db.storage.from("site-media").getPublicUrl(path);
@@ -225,6 +238,7 @@ async function uploadSymbolImage(){
   el("symbolPreview").src=url;
   el("symbolPreview").classList.remove("hidden");
   msg("symbolMessage","প্রতীকের ছবি আপলোড ও সংরক্ষিত হয়েছে।");
+
  }catch(e){
   msg("symbolMessage","সমস্যা: "+e.message);
  }
@@ -247,6 +261,7 @@ async function uploadCandidatePhoto(){
   if(error)throw error;
 
   msg("photoMessage","প্রার্থীর ছবি আপলোড ও সংরক্ষিত হয়েছে।");
+
  }catch(e){
   msg("photoMessage","সমস্যা: "+e.message);
  }
@@ -267,6 +282,7 @@ async function uploadGallery(){
   msg("galleryMessage","ফাইল আপলোড হয়েছে!");
   el("galleryFile").value="";
   await loadGallery();
+
  }catch(e){
   msg("galleryMessage","সমস্যা: "+e.message);
  }
@@ -378,6 +394,40 @@ async function loadPosts(){
  });
 }
 
+async function deleteGalleryItem(id,url){
+ if(!confirm("এই ছবি/ভিডিও স্থায়ীভাবে মুছে ফেলবেন?"))return;
+
+ try{
+  const marker="/site-media/";
+  const index=url.indexOf(marker);
+
+  if(index===-1){
+   throw new Error("ফাইলের ঠিকানা পাওয়া যায়নি।");
+  }
+
+  const path=decodeURIComponent(url.substring(index+marker.length));
+
+  const {error:storageError}=await db.storage
+   .from("site-media")
+   .remove([path]);
+
+  if(storageError)throw storageError;
+
+  const {error:dbError}=await db
+   .from("site_gallery")
+   .delete()
+   .eq("id",id);
+
+  if(dbError)throw dbError;
+
+  alert("ছবি/ভিডিও মুছে ফেলা হয়েছে।");
+  await loadGallery();
+
+ }catch(e){
+  alert("মুছে ফেলা যায়নি: "+e.message);
+ }
+}
+
 async function loadGallery(){
  const {data,error}=await db.from("site_gallery")
   .select("*").order("id",{ascending:false});
@@ -389,16 +439,31 @@ async function loadGallery(){
 
  el("galleryList").replaceChildren();
 
- (data||[]).forEach(item=>{
+ if(!data||data.length===0){
+  el("galleryList").textContent="গ্যালারিতে কোনো ছবি/ভিডিও নেই।";
+  return;
+ }
+
+ data.forEach(item=>{
   const box=document.createElement("div");
   box.className="item";
 
-  const media=document.createElement(item.file_type==="video"?"video":"img");
+  const media=document.createElement(
+   item.file_type==="video"?"video":"img"
+  );
+
   media.src=item.file_url;
 
-  if(item.file_type==="video")media.controls=true;
+  if(item.file_type==="video"){
+   media.controls=true;
+  }
 
-  box.append(media);
+  const del=document.createElement("button");
+  del.className="delete-btn";
+  del.textContent="ডিলিট করুন";
+  del.onclick=()=>deleteGalleryItem(item.id,item.file_url);
+
+  box.append(media,del);
   el("galleryList").append(box);
  });
 }
@@ -412,5 +477,6 @@ db.auth.getSession().then(({data})=>{
  if(data.session)showPanel();
 });
 </script>
+
 </body>
 </html>
