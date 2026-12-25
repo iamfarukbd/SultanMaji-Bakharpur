@@ -14,9 +14,11 @@ header{background:#073c2d;color:white;padding:15px 5%;display:flex;justify-conte
 nav{display:flex;gap:18px}
 nav a{color:white;text-decoration:none}
 .menu{display:none;background:none;color:white;border:0;font-size:25px}
-.hero{background:linear-gradient(120deg,#073c2d,#08704b);color:white;text-align:center;padding:65px 20px}
+.hero{background:linear-gradient(120deg,#073c2d,#08704b);color:white;text-align:center;padding:45px 20px}
 .hero h1{font-size:42px;margin:10px}
-.hero p{font-size:18px}
+.hero h2{color:white}
+.candidate-photo{width:220px;height:260px;object-fit:cover;border-radius:15px;border:4px solid #e4c477;margin:15px auto;display:block}
+.about-photo{width:200px;height:230px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 20px;border:3px solid #e4c477}
 .btn{display:inline-block;background:#e4c477;color:#17372b;padding:12px 20px;border:0;border-radius:6px;text-decoration:none;font-weight:bold;font-family:inherit;cursor:pointer}
 section{padding:45px 20px;max-width:1100px;margin:auto}
 h2{text-align:center;color:#0b543d}
@@ -70,8 +72,9 @@ body *{visibility:hidden!important}
 <main>
 <section class="hero" id="home">
 <p>জনসেবাই অঙ্গীকার</p>
+<img class="candidate-photo" src="candidate.jpg" alt="মো: সুলতান মাঝি">
 <h1>মো: সুলতান মাঝি</h1>
-<h2 style="color:white">মেম্বার পদপ্রার্থী</h2>
+<h2>মেম্বার পদপ্রার্থী</h2>
 <p>১২ নং চান্দ্রা ইউনিয়ন · ২ নং ওয়ার্ড<br>চাঁদপুর সদর, চাঁদপুর</p>
 <p>নির্বাচন ২০২৭ · ২১ জানুয়ারি ২০২৭</p>
 <a class="btn" href="#about">প্রার্থীর পরিচিতি</a>
@@ -91,13 +94,15 @@ body *{visibility:hidden!important}
 <section id="about">
 <h2>প্রার্থীর পরিচিতি</h2>
 <div class="card">
-<h3>মো: সুলতান মাঝি</h3>
+<img class="about-photo" src="candidate.jpg" alt="সুলতান মাঝির ছবি">
+<h3 style="text-align:center">মো: সুলতান মাঝি</h3>
 <p>একজন সমাজকর্মী হিসেবে এলাকার মানুষের পাশে থাকার প্রত্যয় নিয়ে এগিয়ে চলা।</p>
 <p>পিতার নাম: আব্দুল কাশেম মাঝি</p>
 <p>মাতার নাম: আফিয়া খাতুন</p>
 <p>জন্ম তারিখ: ২৫ আগস্ট ১৯৭৩</p>
 <p>শিক্ষাগত যোগ্যতা: এস.এস.সি</p>
 <p>পেশা: সমাজকর্মী</p>
+<p>বৈবাহিক অবস্থা: বিবাহিত</p>
 </div>
 </section>
 
@@ -115,7 +120,7 @@ body *{visibility:hidden!important}
 <h2>ভোটকেন্দ্র</h2>
 <h3>৯৮ নং পশ্চিম বাখরপুর সরকারি প্রাথমিক বিদ্যালয়</h3>
 <p>চান্দ্রা ইউনিয়ন, চাঁদপুর সদর, চাঁদপুর</p>
-<a class="btn" target="_blank" href="https://maps.app.goo.gl/8bi32a6C5DJHnvSn9?g_st=ac">Google Maps</a>
+<a class="btn" target="_blank" rel="noopener" href="https://maps.app.goo.gl/8bi32a6C5DJHnvSn9?g_st=ac">Google Maps</a>
 </div>
 </section>
 
