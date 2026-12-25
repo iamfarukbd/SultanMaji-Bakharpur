@@ -22,6 +22,8 @@ img,video{max-width:100%;border-radius:8px}
 .edit-btn{background:#2563eb}
 .delete-btn{background:#dc2626}
 .cancel-btn{background:#64748b}
+label{display:block;margin-top:12px;font-weight:bold}
+.preview{max-width:140px;max-height:140px;object-fit:contain;margin:8px 0}
 </style>
 </head>
 <body>
@@ -47,15 +49,37 @@ img,video{max-width:100%;border-radius:8px}
 </div>
 
 <div class="card">
-<h3>প্রার্থীর তথ্য</h3>
+<h3>নির্বাচনের তথ্য</h3>
+
+<label>নির্বাচনের নাম</label>
+<input id="electionName" value="১২ নং চান্দ্রা ইউনিয়ন পরিষদ নির্বাচন - ২০২৭">
+
+<label>ওয়ার্ড নম্বর</label>
+<input id="ward" value="২ নং ওয়ার্ড">
+
+<label>প্রার্থীর নাম</label>
 <input id="candidate" placeholder="প্রার্থীর নাম">
+
+<label>প্রার্থীর পরিচিতি</label>
 <textarea id="intro" placeholder="প্রার্থীর পরিচিতি"></textarea>
-<input id="symbol" placeholder="নির্বাচনী প্রতীক">
+
+<label>নির্বাচনী প্রতীকের নাম</label>
+<input id="symbol" placeholder="প্রতীকের নাম (এখন ফাঁকা রাখতে পারো)">
+
+<label>নির্বাচনী প্রতীকের ছবি</label>
+<input id="symbolImage" type="file" accept="image/*">
+<img id="symbolPreview" class="preview hidden" alt="প্রতীকের ছবি">
+<button onclick="uploadSymbolImage()">প্রতীকের ছবি আপলোড</button>
+<p id="symbolMessage" class="msg"></p>
+
+<hr>
+
 <label>প্রার্থীর ছবি</label>
 <input id="candidatePhoto" type="file" accept="image/*">
-<button onclick="uploadCandidatePhoto()">ছবি আপলোড</button>
+<button onclick="uploadCandidatePhoto()">প্রার্থীর ছবি আপলোড</button>
 <p id="photoMessage" class="msg"></p>
-<button onclick="saveInfo()">তথ্য সংরক্ষণ</button>
+
+<button onclick="saveInfo()">সব তথ্য সংরক্ষণ করুন</button>
 <p id="saveMessage" class="msg"></p>
 </div>
 
@@ -103,17 +127,23 @@ function msg(id,text){el(id).textContent=text}
 async function login(){
  const email=el("email").value.trim();
  const password=el("password").value;
+
  if(email.toLowerCase()!==ADMIN_EMAIL){
   msg("message","এই ইমেইল অ্যাডমিন হিসেবে অনুমোদিত নয়।");
   return;
  }
+
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg("message","লগইন হয়নি: "+error.message);return;}
+ if(error){
+  msg("message","লগইন হয়নি: "+error.message);
+  return;
+ }
  await showPanel();
 }
 
 async function showPanel(){
  const {data,error}=await db.auth.getUser();
+
  if(error||!data.user||data.user.email.toLowerCase()!==ADMIN_EMAIL)return;
 
  el("loginBox").classList.add("hidden");
@@ -121,54 +151,105 @@ async function showPanel(){
  msg("welcome","স্বাগতম, "+data.user.email);
 
  const {data:rows,error:loadError}=await db.from("site_content").select("*");
- if(loadError){msg("saveMessage","তথ্য লোড হয়নি: "+loadError.message);return;}
+
+ if(loadError){
+  msg("saveMessage","তথ্য লোড হয়নি: "+loadError.message);
+  return;
+ }
 
  (rows||[]).forEach(row=>{
   if(row.content_key==="candidate")el("candidate").value=row.content_value||"";
   if(row.content_key==="intro")el("intro").value=row.content_value||"";
   if(row.content_key==="symbol")el("symbol").value=row.content_value||"";
+  if(row.content_key==="election_name")el("electionName").value=row.content_value||"";
+  if(row.content_key==="ward")el("ward").value=row.content_value||"";
+
+  if(row.content_key==="symbol_image"&&row.content_value){
+   el("symbolPreview").src=row.content_value;
+   el("symbolPreview").classList.remove("hidden");
+  }
  });
+
  await loadPosts();
  await loadGallery();
 }
 
 async function saveInfo(){
  const items=[
-  {content_key:"candidate",content_value:el("candidate").value},
-  {content_key:"intro",content_value:el("intro").value},
-  {content_key:"symbol",content_value:el("symbol").value}
+  {content_key:"candidate",content_value:el("candidate").value.trim()},
+  {content_key:"intro",content_value:el("intro").value.trim()},
+  {content_key:"symbol",content_value:el("symbol").value.trim()},
+  {content_key:"election_name",content_value:el("electionName").value.trim()},
+  {content_key:"ward",content_value:el("ward").value.trim()}
  ];
+
  const {error}=await db.from("site_content").upsert(items,{onConflict:"content_key"});
- msg("saveMessage",error?"সংরক্ষণ হয়নি: "+error.message:"তথ্য সংরক্ষিত হয়েছে!");
+
+ msg("saveMessage",error?"সংরক্ষণ হয়নি: "+error.message:"নির্বাচনের সব তথ্য সংরক্ষিত হয়েছে!");
 }
 
 async function uploadFile(file){
  if(!file)throw new Error("আগে একটি ফাইল নির্বাচন করুন।");
+
  const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
+
  if(!allowed.includes(file.type))throw new Error("এই ফাইলের ধরন অনুমোদিত নয়।");
  if(file.size>50*1024*1024)throw new Error("ফাইল ৫০ MB-এর বেশি হতে পারবে না।");
 
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const path=Date.now()+"_"+safeName;
+
  const {error}=await db.storage.from("site-media").upload(path,file);
  if(error)throw error;
+
  const {data}=db.storage.from("site-media").getPublicUrl(path);
  return data.publicUrl;
+}
+
+async function uploadSymbolImage(){
+ try{
+  const file=el("symbolImage").files[0];
+
+  if(!file)throw new Error("প্রতীকের ছবি নির্বাচন করুন।");
+  if(!file.type.startsWith("image/"))throw new Error("শুধু ছবি নির্বাচন করুন।");
+
+  const url=await uploadFile(file);
+
+  const {error}=await db.from("site_content").upsert(
+   {content_key:"symbol_image",content_value:url},
+   {onConflict:"content_key"}
+  );
+
+  if(error)throw error;
+
+  el("symbolPreview").src=url;
+  el("symbolPreview").classList.remove("hidden");
+  msg("symbolMessage","প্রতীকের ছবি আপলোড ও সংরক্ষিত হয়েছে।");
+ }catch(e){
+  msg("symbolMessage","সমস্যা: "+e.message);
+ }
 }
 
 async function uploadCandidatePhoto(){
  try{
   const file=el("candidatePhoto").files[0];
+
   if(!file)throw new Error("ছবি নির্বাচন করুন।");
   if(!file.type.startsWith("image/"))throw new Error("শুধু ছবি নির্বাচন করুন।");
+
   const url=await uploadFile(file);
+
   const {error}=await db.from("site_content").upsert(
    {content_key:"candidate_photo",content_value:url},
    {onConflict:"content_key"}
   );
+
   if(error)throw error;
+
   msg("photoMessage","প্রার্থীর ছবি আপলোড ও সংরক্ষিত হয়েছে।");
- }catch(e){msg("photoMessage","সমস্যা: "+e.message);}
+ }catch(e){
+  msg("photoMessage","সমস্যা: "+e.message);
+ }
 }
 
 async function uploadGallery(){
@@ -176,22 +257,32 @@ async function uploadGallery(){
   const file=el("galleryFile").files[0];
   const url=await uploadFile(file);
   const type=file.type.startsWith("video/")?"video":"image";
+
   const {error}=await db.from("site_gallery").insert({
    file_url:url,file_type:type
   });
+
   if(error)throw error;
+
   msg("galleryMessage","ফাইল আপলোড হয়েছে!");
   el("galleryFile").value="";
   await loadGallery();
- }catch(e){msg("galleryMessage","সমস্যা: "+e.message);}
+ }catch(e){
+  msg("galleryMessage","সমস্যা: "+e.message);
+ }
 }
 
 async function addPost(){
  const title=el("postTitle").value.trim();
  const content=el("postContent").value.trim();
- if(!title||!content){msg("postMessage","শিরোনাম ও বিস্তারিত লিখুন।");return;}
+
+ if(!title||!content){
+  msg("postMessage","শিরোনাম ও বিস্তারিত লিখুন।");
+  return;
+ }
 
  let result;
+
  if(editingPostId!==null){
   result=await db.from("site_posts")
    .update({title,content})
@@ -234,20 +325,26 @@ async function deletePost(id){
  if(!confirm("আপনি কি এই নোটিশটি স্থায়ীভাবে মুছে ফেলতে চান?"))return;
 
  const {error}=await db.from("site_posts").delete().eq("Id",id);
+
  if(error){
   alert("মুছে ফেলা যায়নি: "+error.message);
   return;
  }
+
  if(editingPostId===id)cancelEdit();
+
  alert("নোটিশ মুছে ফেলা হয়েছে।");
  await loadPosts();
 }
 
 async function loadPosts(){
  const {data,error}=await db.from("site_posts")
-  .select('*').order("Id",{ascending:false});
+  .select("*").order("Id",{ascending:false});
 
- if(error){el("postList").textContent="তালিকা লোড হয়নি: "+error.message;return;}
+ if(error){
+  el("postList").textContent="তালিকা লোড হয়নি: "+error.message;
+  return;
+ }
 
  el("postList").replaceChildren();
 
@@ -285,15 +382,22 @@ async function loadGallery(){
  const {data,error}=await db.from("site_gallery")
   .select("*").order("id",{ascending:false});
 
- if(error){el("galleryList").textContent="গ্যালারি লোড হয়নি: "+error.message;return;}
+ if(error){
+  el("galleryList").textContent="গ্যালারি লোড হয়নি: "+error.message;
+  return;
+ }
 
  el("galleryList").replaceChildren();
+
  (data||[]).forEach(item=>{
   const box=document.createElement("div");
   box.className="item";
+
   const media=document.createElement(item.file_type==="video"?"video":"img");
   media.src=item.file_url;
+
   if(item.file_type==="video")media.controls=true;
+
   box.append(media);
   el("galleryList").append(box);
  });
