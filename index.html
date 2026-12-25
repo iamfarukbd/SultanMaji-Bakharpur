@@ -6,6 +6,7 @@
 <title>মো: সুলতান মাঝি | বাখরপুর</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f7f8f4;color:#17372b}
@@ -42,6 +43,9 @@ label{font-weight:600}
 footer{background:#062f24;color:white;text-align:center;padding:25px}
 small{color:#68766f}
 .notice{border-bottom:1px solid #eee;padding:12px 0}
+.gallery-item{background:white;border-radius:12px;padding:10px;box-shadow:0 5px 20px #0000000c;overflow:hidden}
+.gallery-item img,.gallery-item video{width:100%;height:230px;object-fit:cover;border-radius:8px;display:block}
+.gallery-empty{text-align:center;padding:20px;color:#68766f}
 @media(max-width:700px){
 .menu{display:block}
 nav{display:none;position:absolute;top:58px;left:0;right:0;background:#073c2d;padding:20px;flex-direction:column}
@@ -58,8 +62,8 @@ body *{visibility:hidden!important}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div class="brand">SultanMaji.Bakharpur</div>
 <button class="menu" id="menuToggle">☰</button>
@@ -67,6 +71,7 @@ body *{visibility:hidden!important}
 <a href="#home">হোম</a>
 <a href="#about">পরিচিতি</a>
 <a href="#election">নির্বাচন</a>
+<a href="#gallery">গ্যালারি</a>
 <a href="#updates">আপডেট</a>
 <a href="#voter">ভোটার স্লিপ</a>
 </nav>
@@ -125,6 +130,13 @@ body *{visibility:hidden!important}
 <h3>৯৮ নং পশ্চিম বাখরপুর সরকারি প্রাথমিক বিদ্যালয়</h3>
 <p>চান্দ্রা ইউনিয়ন, চাঁদপুর সদর, চাঁদপুর</p>
 <a class="btn" target="_blank" rel="noopener" href="https://maps.app.goo.gl/panzGJBj5xX4nWwK8?g_st=ac">ভোটকেন্দ্রের Google Maps লোকেশন</a>
+</div>
+</section>
+
+<section id="gallery">
+<h2>ছবি ও ভিডিও গ্যালারি</h2>
+<div id="publicGallery" class="grid">
+<p class="gallery-empty">গ্যালারি লোড হচ্ছে...</p>
 </div>
 </section>
 
@@ -197,29 +209,16 @@ async function loadSiteContent(){
   const values={};
   (data||[]).forEach(row=>values[row.content_key]=row.content_value||"");
 
-  if(values.candidate){
-   candidateName=values.candidate;
-  }
-
-  if(values.candidate_photo){
-   candidatePhoto=values.candidate_photo;
-  }
-
-  if(values.symbol){
-   candidateSymbol=values.symbol;
-  }
-
-  if(values.symbol_image){
-   symbolImage=values.symbol_image;
-  }
+  if(values.candidate)candidateName=values.candidate;
+  if(values.candidate_photo)candidatePhoto=values.candidate_photo;
+  if(values.symbol)candidateSymbol=values.symbol;
+  if(values.symbol_image)symbolImage=values.symbol_image;
 
   $("heroCandidate").textContent=candidateName;
   $("aboutCandidate").textContent=candidateName;
   $("footerCandidate").textContent=candidateName;
 
-  if(values.intro){
-   $("candidateIntro").textContent=values.intro;
-  }
+  if(values.intro)$("candidateIntro").textContent=values.intro;
 
   $("heroPhoto").src=candidatePhoto;
   $("aboutPhoto").src=candidatePhoto;
@@ -236,7 +235,6 @@ async function loadSiteContent(){
    img.alt="নির্বাচনী প্রতীক";
    $("symbolDisplay").appendChild(img);
   }
-
  }catch(error){
   console.error("Site content load error:",error);
  }
@@ -244,6 +242,50 @@ async function loadSiteContent(){
 
 $("heroPhoto").onerror=()=>{$("heroPhoto").src="candidate.jpg"};
 $("aboutPhoto").onerror=()=>{$("aboutPhoto").src="candidate.jpg"};
+
+async function loadPublicGallery(){
+ const gallery=$("publicGallery");
+
+ try{
+  const {data,error}=await client.from("site_gallery")
+   .select("id,file_url,file_type")
+   .order("id",{ascending:false});
+
+  if(error)throw error;
+
+  gallery.replaceChildren();
+
+  if(!data||data.length===0){
+   gallery.innerHTML='<p class="gallery-empty">এখনো কোনো ছবি বা ভিডিও প্রকাশ করা হয়নি।</p>';
+   return;
+  }
+
+  data.forEach(item=>{
+   const box=document.createElement("div");
+   box.className="gallery-item";
+
+   if(item.file_type==="video"){
+    const video=document.createElement("video");
+    video.src=item.file_url;
+    video.controls=true;
+    video.preload="metadata";
+    box.appendChild(video);
+   }else{
+    const img=document.createElement("img");
+    img.src=item.file_url;
+    img.alt="গ্যালারির ছবি";
+    img.loading="lazy";
+    img.onerror=()=>{img.alt="ছবি লোড করা যায়নি";};
+    box.appendChild(img);
+   }
+
+   gallery.appendChild(box);
+  });
+ }catch(error){
+  console.error("Gallery load error:",error);
+  gallery.innerHTML='<p class="gallery-empty">গ্যালারি লোড করা যায়নি। পরে আবার চেষ্টা করুন।</p>';
+ }
+}
 
 const message=$("lookupMessage");
 const resultBox=$("slipResult");
@@ -372,6 +414,7 @@ async function loadNotices(){
 
 (async()=>{
  await loadSiteContent();
+ await loadPublicGallery();
  await loadNotices();
 })();
 </script>
