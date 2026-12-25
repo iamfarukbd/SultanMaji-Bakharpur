@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ছবি ও ভিডিও গ্যালারি | SultanMaji.Bakharpur</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#07543b;--gold:#e7c46c;--cream:#f7f8f2;--ink:#18382c;--muted:#718078}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7}
+header{background:rgba(5,55,40,.97);color:white;padding:14px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 4px 20px #001d1430}
+.brand{font-size:20px;font-weight:800}
+.brand span{color:var(--gold)}
+header a{color:white;text-decoration:none;font-weight:700}
+main{max-width:1100px;margin:auto;padding:42px 18px}
+h1{text-align:center;color:var(--green);font-size:30px;margin:0 0 8px}
+.underline{width:55px;height:4px;background:var(--gold);border-radius:5px;margin:12px auto 30px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.gallery-item{background:white;border-radius:15px;padding:10px;box-shadow:0 5px 20px #0000000c;overflow:hidden}
+.gallery-item img,.gallery-item video{width:100%;height:240px;object-fit:cover;border-radius:10px;display:block}
+.empty{text-align:center;padding:25px;background:white;border-radius:15px;color:var(--muted);grid-column:1/-1}
+@media(max-width:700px){
+ header{padding:13px 5%}
+ .brand{font-size:18px}
+ .gallery{grid-template-columns:1fr}
+ .gallery-item img,.gallery-item video{height:auto;max-height:420px;object-fit:contain;background:#f1f3ee}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">SultanMaji<span>.Bakharpur</span></div>
+<a href="index.html#gallery">← হোমপেজে ফিরুন</a>
+</header>
+<main>
+<h1>ছবি ও ভিডিও গ্যালারি</h1>
+<div class="underline"></div>
+<div id="gallery" class="gallery">
+<p class="empty">গ্যালারি লোড হচ্ছে...</p>
+</div>
+</main>
+<script>
+const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3Y2FqbXdpdWh4aGhlZ2lycmJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzQxOTksImV4cCI6MjExMzYxMDE5OX0.ptydyPTcLP1Xp_DluYTpMxD6bB_25GC8WxYpHqjoBoQ";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+async function loadGallery(){
+ const gallery=document.getElementById("gallery");
+ try{
+  const {data,error}=await client.from("site_gallery").select("id,file_url,file_type").order("id",{ascending:false});
+  if(error)throw error;
+  gallery.replaceChildren();
+  if(!data||!data.length){
+   gallery.innerHTML='<p class="empty">এখনো কোনো ছবি বা ভিডিও প্রকাশ করা হয়নি।</p>';
+   return;
+  }
+  data.forEach(item=>{
+   const box=document.createElement("div");
+   box.className="gallery-item";
+   if(item.file_type==="video"){
+    const video=document.createElement("video");
+    video.src=item.file_url;video.controls=true;video.preload="metadata";
+    box.appendChild(video);
+   }else{
+    const img=document.createElement("img");
+    img.src=item.file_url;img.alt="গ্যালারির ছবি";img.loading="lazy";
+    img.onerror=()=>{img.alt="ছবি লোড করা যায়নি"};
+    box.appendChild(img);
+   }
+   gallery.appendChild(box);
+  });
+ }catch(error){
+  console.error("Gallery load error:",error);
+  gallery.innerHTML='<p class="empty">গ্যালারি লোড করা যায়নি। পরে আবার চেষ্টা করুন।</p>';
+ }
+}
+loadGallery();
+</script>
+</body>
+</html>
