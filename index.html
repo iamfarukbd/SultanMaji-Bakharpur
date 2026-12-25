@@ -221,7 +221,6 @@ small{color:var(--muted)}
 <a class="btn" target="_blank" rel="noopener" href="https://maps.app.goo.gl/panzGJBj5xX4nWwK8?g_st=ac">ভোটকেন্দ্রের Google Maps লোকেশন</a>
 </div>
 </section>
-
 <section id="gallery">
 <h2>ছবি ও ভিডিও গ্যালারি</h2>
 <div id="publicGallery" class="gallery-preview">
@@ -231,7 +230,6 @@ small{color:var(--muted)}
 <a class="btn" href="gallery.html">আরও ছবি দেখুন</a>
 </p>
 </section>
-
 <section id="updates">
 <h2>সংবাদ ও আপডেট</h2>
 <div id="noticeList" class="card">নোটিশ লোড হচ্ছে...</div>
@@ -282,7 +280,7 @@ small{color:var(--muted)}
 </footer>
 <script>
 const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
-const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhbGciOiJIUzI1NiIsInR5cCI6ImFub24iLCJpYXQiOjE3OTgwMzQxOTksImV4cCI6MjExMzYxMDE5OX0.ptydyPTcLP1Xp_DluYTpMxD6bB_25GC8WxYpHqjoBoQ";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3Y2FqbXdpdWh4aGhsZ2lycmJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzQxOTksImV4cCI6MjExMzYxMDE5OX0.ptydyPTcLP1Xp_DluYTpMxD6bB_25GC8WxYpHqjoBoQ";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let candidateName="মো: সুলতান মাঝি";
 let candidatePhoto="candidate.jpg";
@@ -292,6 +290,7 @@ let searchMode="name";
 const $=id=>document.getElementById(id);
 $("menuToggle").onclick=()=>{$("nav").classList.toggle("open")};
 document.querySelectorAll("#nav a").forEach(a=>a.addEventListener("click",()=>$("nav").classList.remove("open")));
+
 function countdown(){
  const target=new Date("2027-01-21T00:00:00+06:00").getTime();
  const diff=Math.max(0,target-Date.now());
@@ -302,6 +301,7 @@ function countdown(){
 }
 countdown();
 setInterval(countdown,1000);
+
 async function loadSiteContent(){
  try{
   const {data,error}=await client.from("site_content").select("content_key,content_value");
@@ -371,6 +371,7 @@ async function loadPublicGallery(){
 
 const message=$("lookupMessage");
 const resultBox=$("slipResult");
+
 document.querySelectorAll(".search-mode").forEach(button=>{
  button.addEventListener("click",()=>{
   searchMode=button.dataset.mode;
@@ -384,6 +385,7 @@ document.querySelectorAll(".search-mode").forEach(button=>{
   resultBox.hidden=true;
  });
 });
+
 function addRow(parent,label,value){
  if(value===null||value===undefined||String(value).trim()==="")return;
  const p=document.createElement("p");
@@ -392,6 +394,7 @@ function addRow(parent,label,value){
  p.append(b,document.createTextNode(String(value)));
  parent.appendChild(p);
 }
+
 function renderSlip(data){
  resultBox.replaceChildren();
  const h=document.createElement("h3");
@@ -425,6 +428,7 @@ function renderSlip(data){
  resultBox.appendChild(btn);
  resultBox.hidden=false;
 }
+
 function showMatches(rows){
  const container=$("searchResults");
  container.replaceChildren();
@@ -455,6 +459,7 @@ function showMatches(rows){
   container.appendChild(button);
  });
 }
+
 $("lookupForm").addEventListener("submit",async e=>{
  e.preventDefault();
  message.textContent="খোঁজা হচ্ছে...";
@@ -490,11 +495,12 @@ $("lookupForm").addEventListener("submit",async e=>{
   message.textContent="অনুসন্ধানে সমস্যা: "+(error.message||"আবার চেষ্টা করুন।");
  }
 });
+
 async function loadNotices(){
  const list=$("noticeList");
  try{
   const {data,error}=await client.from("site_posts")
-   .select("Id,title,content,created_at,image_url")
+   .select("id,title,content,created_at,image_url")
    .order("created_at",{ascending:false});
   if(error)throw error;
   list.replaceChildren();
@@ -532,6 +538,7 @@ async function loadNotices(){
   console.error("Notice load error:",error);
  }
 }
+
 (async()=>{
  await loadSiteContent();
  await loadPublicGallery();
