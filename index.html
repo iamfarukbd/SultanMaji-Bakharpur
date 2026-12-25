@@ -6,6 +6,7 @@
 <title>মো: সুলতান মাঝি | বাখরপুর</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f7f8f4;color:#17372b}
@@ -55,8 +56,8 @@ body *{visibility:hidden!important}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div class="brand">SultanMaji.Bakharpur</div>
 <button class="menu" id="menuToggle">☰</button>
@@ -176,6 +177,8 @@ body *{visibility:hidden!important}
 const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
 const SUPABASE_KEY="sb_publishable_QkEgXjoiCS8HziIRd56VQ_LGoKxCJR";
 
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 document.getElementById("menuToggle").onclick=()=>{
  document.getElementById("nav").classList.toggle("open");
 };
@@ -220,9 +223,11 @@ function addRow(parent,label,value){
 
 function renderSlip(data){
  resultBox.replaceChildren();
+
  const h=document.createElement("h3");
  h.textContent="ভোটার স্লিপ";
  resultBox.appendChild(h);
+
  addRow(resultBox,"প্রার্থীর নাম","মো: সুলতান মাঝি");
  addRow(resultBox,"নির্বাচন","১২ নং চান্দ্রা ইউনিয়ন পরিষদ নির্বাচন - ২০২৭");
  addRow(resultBox,"ওয়ার্ড","২ নং ওয়ার্ড");
@@ -235,71 +240,90 @@ function renderSlip(data){
  addRow(resultBox,"মাতার নাম",data.mother_name);
  addRow(resultBox,"লিঙ্গ",data.gender);
  addRow(resultBox,"ঠিকানা",data.address);
+
  const btn=document.createElement("button");
  btn.className="btn";
  btn.textContent="স্লিপ প্রিন্ট করুন";
  btn.onclick=()=>window.print();
  resultBox.appendChild(btn);
+
  resultBox.hidden=false;
 }
 
-async function lookup(args){
+async function lookup(voterData){
  message.textContent="খোঁজা হচ্ছে...";
  resultBox.hidden=true;
+
  try{
-  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const {data,error}=await client.rpc("lookup_voter_slip",args);
+  const {data,error}=await client.rpc("lookup_voter_slip",{
+   p_data:voterData
+  });
+
   if(error)throw error;
-  const record=Array.isArray(data)?data[0]:data;
-  if(!record){
+
+  if(!data){
    message.textContent="তথ্য পাওয়া যায়নি। দেওয়া তথ্য যাচাই করুন।";
    return;
   }
+
   message.textContent="";
-  renderSlip(record);
+  renderSlip(data);
+
  }catch(error){
   console.error(error);
-  message.textContent="অনুসন্ধান সার্ভার এখনো প্রস্তুত নয়।";
+  message.textContent="অনুসন্ধানে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
  }
 }
 
 formNo.addEventListener("submit",e=>{
  e.preventDefault();
+
  lookup({
-  p_voter_no:document.getElementById("voterNo").value.trim(),
-  p_voter_name:"",
-  p_dob:""
+  voter_no:document.getElementById("voterNo").value.trim(),
+  voter_name:"",
+  dob:""
  });
 });
 
 formName.addEventListener("submit",e=>{
  e.preventDefault();
+
  lookup({
-  p_voter_no:"",
-  p_voter_name:document.getElementById("voterName").value.trim(),
-  p_dob:document.getElementById("voterDob").value
+  voter_no:"",
+  voter_name:document.getElementById("voterName").value.trim(),
+  dob:document.getElementById("voterDob").value
  });
 });
 
 (async()=>{
  const list=document.getElementById("noticeList");
+
  try{
-  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const {data,error}=await client.from("site_posts")
    .select("Id,title,content,created_at")
    .order("created_at",{ascending:false});
+
   if(error)throw error;
+
   list.replaceChildren();
-  if(!data||!data.length){list.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";return;}
+
+  if(!data||!data.length){
+   list.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";
+   return;
+  }
+
   data.forEach(n=>{
    const article=document.createElement("article");
    const h=document.createElement("h3");
    const p=document.createElement("p");
+
    h.textContent=n.title||"নোটিশ";
    p.textContent=n.content||"";
+
    article.append(h,p);
    list.appendChild(article);
   });
+
  }catch(e){
   list.textContent="নোটিশ লোড করা যায়নি।";
  }
