@@ -2,392 +2,389 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>মো: সুলতান মাঝি | বাখরপুর</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;color:#172033}
-header{background:#075e43;color:white;padding:20px;text-align:center}
-main{max-width:750px;margin:20px auto;padding:12px}
-.card{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
-input,textarea,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
-button{background:#08784f;color:white;border:0;font-weight:bold;cursor:pointer}
-.hidden{display:none}
-h3{color:#075e43}
-.msg{font-size:14px;overflow-wrap:anywhere}
-.item{padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0}
-img,video{max-width:100%;border-radius:8px}
-.edit-btn{background:#2563eb}
-.delete-btn{background:#dc2626}
-.cancel-btn{background:#64748b}
-label{display:block;margin-top:12px;font-weight:bold}
-.preview{max-width:100%;max-height:180px;object-fit:contain;margin:8px 0}
+body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f7f8f4;color:#17372b}
+header{background:#073c2d;color:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:bold}
+nav{display:flex;gap:18px}
+nav a{color:white;text-decoration:none}
+.menu{display:none;background:none;color:white;border:0;font-size:25px}
+.hero{background:linear-gradient(120deg,#073c2d,#08704b);color:white;text-align:center;padding:45px 20px}
+.hero h1{font-size:42px;margin:10px}
+.hero h2{color:white}
+.candidate-photo{width:220px;height:260px;object-fit:cover;border-radius:15px;border:4px solid #e4c477;margin:15px auto;display:block}
+.about-photo{width:200px;height:230px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 20px;border:3px solid #e4c477}
+.btn{display:inline-block;background:#e4c477;color:#17372b;padding:12px 20px;border:0;border-radius:6px;text-decoration:none;font-weight:bold;font-family:inherit;cursor:pointer}
+section{padding:45px 20px;max-width:1100px;margin:auto}
+h2{text-align:center;color:#0b543d}
+.card{background:white;border-radius:12px;padding:25px;margin:15px 0;box-shadow:0 5px 20px #0000000c}
+.countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.countdown div{background:#eaf0e9;padding:15px;border-radius:8px;text-align:center;min-width:75px}
+.countdown strong{display:block;font-size:25px;color:#07543b}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.grid .card{text-align:center}
+input{width:100%;padding:13px;border:1px solid #cbd8ce;border-radius:6px;font:inherit;margin:7px 0 14px}
+label{font-weight:600}
+.lookup-form{max-width:500px;margin:20px auto;text-align:left}
+#lookupMessage{text-align:center;color:#9a5b16;font-weight:bold;min-height:25px}
+#slipResult{max-width:550px;margin:20px auto;padding:20px;border:2px dashed #0b543d;background:white;border-radius:8px}
+#slipResult h3{text-align:center;color:#0b543d}
+.slip-photo{width:115px;height:140px;object-fit:cover;display:block;margin:12px auto;border:3px solid #e4c477;border-radius:8px}
+#slipResult p{padding:7px;border-bottom:1px solid #eee;margin:0}
+#slipResult .slip-note{text-align:center;font-size:12px}
+#symbolDisplay{text-align:center;margin:15px}
+#symbolDisplay img{max-width:100px;max-height:100px;object-fit:contain;display:block;margin:8px auto}
+footer{background:#062f24;color:white;text-align:center;padding:25px}
+small{color:#68766f}
+.notice{border-bottom:1px solid #eee;padding:16px 0}
+.notice:last-child{border-bottom:0}
+.notice h3{margin:5px 0 10px;color:#07543b}
+.notice p{white-space:pre-wrap;line-height:1.8}
+.notice-image{width:100%;max-height:420px;object-fit:contain;background:#f4f4f4;border-radius:9px;margin:10px 0;display:block}
+.gallery-item{background:white;border-radius:12px;padding:10px;box-shadow:0 5px 20px #0000000c;overflow:hidden}
+.gallery-item img,.gallery-item video{width:100%;height:230px;object-fit:cover;border-radius:8px;display:block}
+.gallery-empty{text-align:center;padding:20px;color:#68766f}
+@media(max-width:700px){
+.menu{display:block}
+nav{display:none;position:absolute;top:58px;left:0;right:0;background:#073c2d;padding:20px;flex-direction:column}
+nav.open{display:flex}
+.hero h1{font-size:32px}
+.grid{grid-template-columns:1fr}
+}
+@media print{
+@page{size:A5 portrait;margin:10mm}
+body *{visibility:hidden!important}
+#slipResult,#slipResult *{visibility:visible!important}
+#slipResult{position:absolute;left:0;top:0;width:100%;max-width:none;border:1px solid #333;margin:0}
+#slipResult button{display:none!important}
+}
 </style>
 </head>
 <body>
 <header>
-<h2>অ্যাডমিন প্যানেল</h2>
-<p>নির্বাচনী ওয়েবসাইট পরিচালনা</p>
+<div class="brand">SultanMaji.Bakharpur</div>
+<button class="menu" id="menuToggle">☰</button>
+<nav id="nav">
+<a href="#home">হোম</a>
+<a href="#about">পরিচিতি</a>
+<a href="#election">নির্বাচন</a>
+<a href="#gallery">গ্যালারি</a>
+<a href="#updates">আপডেট</a>
+<a href="#voter">ভোটার স্লিপ</a>
+</nav>
 </header>
+
 <main>
-<div class="card" id="loginBox">
-<h3>অ্যাডমিন লগইন</h3>
-<input id="email" type="email" placeholder="ইমেইল">
-<input id="password" type="password" placeholder="পাসওয়ার্ড">
-<button onclick="login()">লগইন</button>
-<p id="message" class="msg"></p>
-</div>
+<section class="hero" id="home">
+<p>জনসেবাই অঙ্গীকার</p>
+<img class="candidate-photo" id="heroPhoto" src="candidate.jpg" alt="প্রার্থীর ছবি">
+<h1 id="heroCandidate">মো: সুলতান মাঝি</h1>
+<h2>মেম্বার পদপ্রার্থী</h2>
+<p>১২ নং চান্দ্রা ইউনিয়ন · ২ নং ওয়ার্ড<br>চাঁদপুর সদর, চাঁদপুর</p>
+<p>নির্বাচন ২০২৭ · ২১ জানুয়ারি ২০২৭</p>
+<a class="btn" href="#about">প্রার্থীর পরিচিতি</a>
+</section>
 
-<div id="panel" class="hidden">
-<div class="card">
-<h3>ড্যাশবোর্ড</h3>
-<p id="welcome"></p>
-<button onclick="logout()">লগআউট</button>
+<section id="election">
+<h2>নির্বাচনের সময়</h2>
+<p style="text-align:center">নির্বাচনের নির্ধারিত তারিখ: ২১ জানুয়ারি ২০২৭</p>
+<div class="countdown">
+<div><strong id="days">--</strong>দিন</div>
+<div><strong id="hours">--</strong>ঘণ্টা</div>
+<div><strong id="minutes">--</strong>মিনিট</div>
+<div><strong id="seconds">--</strong>সেকেন্ড</div>
 </div>
+</section>
 
+<section id="about">
+<h2>প্রার্থীর পরিচিতি</h2>
 <div class="card">
-<h3>নির্বাচনের তথ্য</h3>
-<label>নির্বাচনের নাম</label>
-<input id="electionName" value="১২ নং চান্দ্রা ইউনিয়ন পরিষদ নির্বাচন - ২০২৭">
-<label>ওয়ার্ড নম্বর</label>
-<input id="ward" value="২ নং ওয়ার্ড">
-<label>প্রার্থীর নাম</label>
-<input id="candidate" placeholder="প্রার্থীর নাম">
-<label>প্রার্থীর পরিচিতি</label>
-<textarea id="intro" placeholder="প্রার্থীর পরিচিতি"></textarea>
-<label>নির্বাচনী প্রতীকের নাম</label>
-<input id="symbol" placeholder="প্রতীকের নাম">
-<label>নির্বাচনী প্রতীকের ছবি</label>
-<input id="symbolImage" type="file" accept="image/*">
-<img id="symbolPreview" class="preview hidden" alt="প্রতীকের ছবি">
-<button onclick="uploadSymbolImage()">প্রতীকের ছবি আপলোড</button>
-<p id="symbolMessage" class="msg"></p>
-<hr>
-<label>প্রার্থীর ছবি</label>
-<input id="candidatePhoto" type="file" accept="image/*">
-<button onclick="uploadCandidatePhoto()">প্রার্থীর ছবি আপলোড</button>
-<p id="photoMessage" class="msg"></p>
-<button onclick="saveInfo()">সব তথ্য সংরক্ষণ করুন</button>
-<p id="saveMessage" class="msg"></p>
+<img class="about-photo" id="aboutPhoto" src="candidate.jpg" alt="প্রার্থীর ছবি">
+<h3 style="text-align:center" id="aboutCandidate">মো: সুলতান মাঝি</h3>
+<p id="candidateIntro">একজন সমাজকর্মী হিসেবে এলাকার মানুষের পাশে থাকার প্রত্যয় নিয়ে এগিয়ে চলা।</p>
+<p>পিতার নাম: আব্দুল কাশেম মাঝি</p>
+<p>মাতার নাম: আফিয়া খাতুন</p>
+<p>জন্ম তারিখ: ২৫ আগস্ট ১৯৭৩</p>
+<p>শিক্ষাগত যোগ্যতা: এস.এস.সি</p>
+<p>পেশা: সমাজকর্মী</p>
+<p>বৈবাহিক অবস্থা: বিবাহিত</p>
+<div id="symbolDisplay"></div>
 </div>
+</section>
 
-<div class="card">
-<h3>গ্যালারিতে ছবি ও ভিডিও</h3>
-<input id="galleryFile" type="file" accept="image/*,video/*">
-<button onclick="uploadGallery()">আপলোড করুন</button>
-<p id="galleryMessage" class="msg"></p>
+<section>
+<h2>আমার অঙ্গীকার</h2>
+<div class="grid">
+<div class="card"><h3>জনসেবা</h3><p>এলাকার মানুষের পাশে থাকা।</p></div>
+<div class="card"><h3>উন্নয়ন</h3><p>এলাকার উন্নয়নমূলক কাজ।</p></div>
+<div class="card"><h3>স্বচ্ছতা</h3><p>জবাবদিহি ও স্বচ্ছতা বজায় রাখা।</p></div>
 </div>
+</section>
 
+<section id="center">
 <div class="card">
-<h3 id="postFormHeading">নিউজ ও নোটিশ প্রকাশ</h3>
-<label>শিরোনাম</label>
-<input id="postTitle" placeholder="নিউজ বা নোটিশের শিরোনাম">
-<label>বিস্তারিত</label>
-<textarea id="postContent" placeholder="বিস্তারিত লিখুন"></textarea>
-<label>নিউজ/নোটিশের ছবি (ঐচ্ছিক)</label>
-<input id="postImage" type="file" accept="image/*">
-<img id="postImagePreview" class="preview hidden" alt="নোটিশের ছবি">
-<button id="postSubmitBtn" onclick="addPost()">প্রকাশ করুন</button>
-<button id="cancelEditBtn" class="cancel-btn hidden" onclick="cancelEdit()">এডিট বাতিল</button>
-<p id="postMessage" class="msg"></p>
+<h2>ভোটকেন্দ্র</h2>
+<h3>৯৮ নং পশ্চিম বাখরপুর সরকারি প্রাথমিক বিদ্যালয়</h3>
+<p>চান্দ্রা ইউনিয়ন, চাঁদপুর সদর, চাঁদপুর</p>
+<a class="btn" target="_blank" rel="noopener" href="https://maps.app.goo.gl/panzGJBj5xX4nWwK8?g_st=ac">ভোটকেন্দ্রের Google Maps লোকেশন</a>
 </div>
+</section>
 
-<div class="card">
-<h3>প্রকাশিত নিউজ ও নোটিশ</h3>
-<button onclick="loadPosts()">তালিকা রিফ্রেশ</button>
-<div id="postList"></div>
+<section id="gallery">
+<h2>ছবি ও ভিডিও গ্যালারি</h2>
+<div id="publicGallery" class="grid">
+<p class="gallery-empty">গ্যালারি লোড হচ্ছে...</p>
 </div>
+</section>
 
+<section id="updates">
+<h2>সংবাদ ও আপডেট</h2>
+<div id="noticeList" class="card">নোটিশ লোড হচ্ছে...</div>
+</section>
+
+<section id="voter">
 <div class="card">
-<h3>গ্যালারি পরিচালনা</h3>
-<button onclick="loadGallery()">গ্যালারি রিফ্রেশ</button>
-<div id="galleryList"></div>
+<p style="text-align:center">ভোটার তথ্য</p>
+<h2>ভোটার স্লিপ অনুসন্ধান</h2>
+<p style="text-align:center">নিজের ভোটার নম্বর ও জন্মতারিখ দিয়ে অনুসন্ধান করুন।</p>
+<form id="lookupForm" class="lookup-form">
+<label>ভোটার নম্বর</label>
+<input id="voterNo" type="text" inputmode="numeric" placeholder="ভোটার নম্বর লিখুন" required>
+<label>জন্মতারিখ</label>
+<input id="voterDob" type="date" required>
+<button class="btn" type="submit">স্লিপ খুঁজুন</button>
+</form>
+<p id="lookupMessage" role="status"></p>
+<div id="slipResult" hidden></div>
+<p style="text-align:center"><small>এটি প্রার্থীর পক্ষ থেকে দেওয়া সহায়ক স্লিপ; নির্বাচন কমিশনের সরকারি স্লিপ নয়।</small></p>
 </div>
-</div>
+</section>
+
+<section>
+<h2>যোগাযোগ</h2>
+<p style="text-align:center">আপনার মতামত ও পরামর্শ স্বাগত।</p>
+</section>
 </main>
+
+<footer>
+<strong id="footerCandidate">মো: সুলতান মাঝি</strong>
+<p>মেম্বার পদপ্রার্থী · ২০২৭</p>
+</footer>
 
 <script>
 const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
 const SUPABASE_KEY="sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR";
-const ADMIN_EMAIL="iamfarhan.bd@gmail.com";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let editingPostId=null;
-let editingPostImageUrl="";
+let candidateName="মো: সুলতান মাঝি";
+let candidatePhoto="candidate.jpg";
+let candidateSymbol="প্রতীক পরে ঘোষণা করা হবে";
+let symbolImage="";
 
-function el(id){return document.getElementById(id)}
-function msg(id,text){el(id).textContent=text}
+const $=id=>document.getElementById(id);
+$("menuToggle").onclick=()=>{$("nav").classList.toggle("open")};
 
-async function login(){
- const email=el("email").value.trim();
- const password=el("password").value;
- if(email.toLowerCase()!==ADMIN_EMAIL){
-  msg("message","এই ইমেইল অ্যাডমিন হিসেবে অনুমোদিত নয়।");
-  return;
- }
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg("message","লগইন হয়নি: "+error.message);return;}
- await showPanel();
+function countdown(){
+ const target=new Date("2027-01-21T00:00:00+06:00").getTime();
+ const diff=Math.max(0,target-Date.now());
+ $("days").textContent=Math.floor(diff/86400000);
+ $("hours").textContent=Math.floor(diff%86400000/3600000);
+ $("minutes").textContent=Math.floor(diff%3600000/60000);
+ $("seconds").textContent=Math.floor(diff%60000/1000);
 }
+countdown();
+setInterval(countdown,1000);
 
-async function showPanel(){
- const {data,error}=await db.auth.getUser();
- if(error||!data.user||data.user.email.toLowerCase()!==ADMIN_EMAIL)return;
- el("loginBox").classList.add("hidden");
- el("panel").classList.remove("hidden");
- msg("welcome","স্বাগতম, "+data.user.email);
-
- const {data:rows,error:loadError}=await db.from("site_content").select("*");
- if(loadError){msg("saveMessage","তথ্য লোড হয়নি: "+loadError.message);return;}
-
- (rows||[]).forEach(row=>{
-  if(row.content_key==="candidate")el("candidate").value=row.content_value||"";
-  if(row.content_key==="intro")el("intro").value=row.content_value||"";
-  if(row.content_key==="symbol")el("symbol").value=row.content_value||"";
-  if(row.content_key==="election_name")el("electionName").value=row.content_value||"";
-  if(row.content_key==="ward")el("ward").value=row.content_value||"";
-  if(row.content_key==="symbol_image"&&row.content_value){
-   el("symbolPreview").src=row.content_value;
-   el("symbolPreview").classList.remove("hidden");
-  }
- });
- await loadPosts();
- await loadGallery();
-}
-
-async function saveInfo(){
- const items=[
-  {content_key:"candidate",content_value:el("candidate").value.trim()},
-  {content_key:"intro",content_value:el("intro").value.trim()},
-  {content_key:"symbol",content_value:el("symbol").value.trim()},
-  {content_key:"election_name",content_value:el("electionName").value.trim()},
-  {content_key:"ward",content_value:el("ward").value.trim()}
- ];
- const {error}=await db.from("site_content").upsert(items,{onConflict:"content_key"});
- msg("saveMessage",error?"সংরক্ষণ হয়নি: "+error.message:"নির্বাচনের সব তথ্য সংরক্ষিত হয়েছে!");
-}
-
-async function uploadFile(file){
- if(!file)throw new Error("আগে একটি ফাইল নির্বাচন করুন।");
- const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
- if(!allowed.includes(file.type))throw new Error("এই ফাইলের ধরন অনুমোদিত নয়।");
- if(file.size>50*1024*1024)throw new Error("ফাইল ৫০ MB-এর বেশি হতে পারবে না।");
- const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const path=Date.now()+"_"+safeName;
- const {error}=await db.storage.from("site-media").upload(path,file);
- if(error)throw error;
- return db.storage.from("site-media").getPublicUrl(path).data.publicUrl;
-}
-
-async function uploadSymbolImage(){
+async function loadSiteContent(){
  try{
-  const file=el("symbolImage").files[0];
-  if(!file||!file.type.startsWith("image/"))throw new Error("প্রতীকের ছবি নির্বাচন করুন।");
-  const url=await uploadFile(file);
-  const {error}=await db.from("site_content").upsert(
-   {content_key:"symbol_image",content_value:url},{onConflict:"content_key"}
-  );
+  const {data,error}=await client.from("site_content").select("content_key,content_value");
   if(error)throw error;
-  el("symbolPreview").src=url;
-  el("symbolPreview").classList.remove("hidden");
-  msg("symbolMessage","প্রতীকের ছবি আপলোড ও সংরক্ষিত হয়েছে।");
- }catch(e){msg("symbolMessage","সমস্যা: "+e.message);}
+  const values={};
+  (data||[]).forEach(row=>values[row.content_key]=row.content_value||"");
+  if(values.candidate)candidateName=values.candidate;
+  if(values.candidate_photo)candidatePhoto=values.candidate_photo;
+  if(values.symbol)candidateSymbol=values.symbol;
+  if(values.symbol_image)symbolImage=values.symbol_image;
+  $("heroCandidate").textContent=candidateName;
+  $("aboutCandidate").textContent=candidateName;
+  $("footerCandidate").textContent=candidateName;
+  if(values.intro)$("candidateIntro").textContent=values.intro;
+  $("heroPhoto").src=candidatePhoto;
+  $("aboutPhoto").src=candidatePhoto;
+  $("symbolDisplay").replaceChildren();
+  const symbolTitle=document.createElement("h3");
+  symbolTitle.textContent="নির্বাচনী প্রতীক: "+(candidateSymbol||"প্রতীক পরে ঘোষণা করা হবে");
+  $("symbolDisplay").appendChild(symbolTitle);
+  if(symbolImage){
+   const img=document.createElement("img");
+   img.src=symbolImage;
+   img.alt="নির্বাচনী প্রতীক";
+   $("symbolDisplay").appendChild(img);
+  }
+ }catch(error){console.error("Site content load error:",error)}
 }
 
-async function uploadCandidatePhoto(){
+$("heroPhoto").onerror=()=>{$("heroPhoto").src="candidate.jpg"};
+$("aboutPhoto").onerror=()=>{$("aboutPhoto").src="candidate.jpg"};
+
+async function loadPublicGallery(){
+ const gallery=$("publicGallery");
  try{
-  const file=el("candidatePhoto").files[0];
-  if(!file||!file.type.startsWith("image/"))throw new Error("ছবি নির্বাচন করুন।");
-  const url=await uploadFile(file);
-  const {error}=await db.from("site_content").upsert(
-   {content_key:"candidate_photo",content_value:url},{onConflict:"content_key"}
-  );
+  const {data,error}=await client.from("site_gallery")
+   .select("id,file_url,file_type").order("id",{ascending:false});
   if(error)throw error;
-  msg("photoMessage","প্রার্থীর ছবি আপলোড ও সংরক্ষিত হয়েছে।");
- }catch(e){msg("photoMessage","সমস্যা: "+e.message);}
+  gallery.replaceChildren();
+  if(!data||data.length===0){
+   gallery.innerHTML='<p class="gallery-empty">এখনো কোনো ছবি বা ভিডিও প্রকাশ করা হয়নি।</p>';
+   return;
+  }
+  data.forEach(item=>{
+   const box=document.createElement("div");
+   box.className="gallery-item";
+   if(item.file_type==="video"){
+    const video=document.createElement("video");
+    video.src=item.file_url;video.controls=true;video.preload="metadata";
+    box.appendChild(video);
+   }else{
+    const img=document.createElement("img");
+    img.src=item.file_url;img.alt="গ্যালারির ছবি";img.loading="lazy";
+    img.onerror=()=>{img.alt="ছবি লোড করা যায়নি"};
+    box.appendChild(img);
+   }
+   gallery.appendChild(box);
+  });
+ }catch(error){
+  console.error("Gallery load error:",error);
+  gallery.innerHTML='<p class="gallery-empty">গ্যালারি লোড করা যায়নি। পরে আবার চেষ্টা করুন।</p>';
+ }
 }
 
-async function uploadGallery(){
+const message=$("lookupMessage");
+const resultBox=$("slipResult");
+
+function addRow(parent,label,value){
+ if(value===null||value===undefined||String(value).trim()==="")return;
+ const p=document.createElement("p");
+ const b=document.createElement("strong");
+ b.textContent=label+": ";
+ p.append(b,document.createTextNode(String(value)));
+ parent.appendChild(p);
+}
+
+function renderSlip(data){
+ resultBox.replaceChildren();
+ const h=document.createElement("h3");
+ h.textContent="ভোটার স্লিপ";
+ resultBox.appendChild(h);
+ const photo=document.createElement("img");
+ photo.src=candidatePhoto;photo.alt=candidateName;photo.className="slip-photo";
+ photo.onerror=()=>{photo.style.display="none"};
+ resultBox.appendChild(photo);
+ addRow(resultBox,"প্রার্থীর নাম",candidateName);
+ addRow(resultBox,"নির্বাচন","১২ নং চান্দ্রা ইউনিয়ন পরিষদ নির্বাচন - ২০২৭");
+ addRow(resultBox,"ওয়ার্ড","২ নং ওয়ার্ড");
+ addRow(resultBox,"নির্বাচনী প্রতীক",candidateSymbol||"প্রতীক পরে ঘোষণা করা হবে");
+ if(symbolImage){
+  const symbolImg=document.createElement("img");
+  symbolImg.src=symbolImage;symbolImg.alt="নির্বাচনী প্রতীক";
+  symbolImg.style.cssText="width:70px;height:70px;object-fit:contain;display:block;margin:8px auto";
+  resultBox.appendChild(symbolImg);
+ }
+ addRow(resultBox,"ভোটারের নাম",data.voter_name);
+ addRow(resultBox,"ক্রমিক নম্বর",data.serial_no);
+ addRow(resultBox,"ভোটার নম্বর",data.voter_no);
+ addRow(resultBox,"ভোটকেন্দ্র","৯৮ নং পশ্চিম বাখরপুর সরকারি প্রাথমিক বিদ্যালয়");
+ const note=document.createElement("p");
+ note.className="slip-note";
+ note.textContent="এটি প্রার্থীর পক্ষ থেকে দেওয়া সহায়ক স্লিপ; সরকারি পরিচয়পত্র নয়।";
+ resultBox.appendChild(note);
+ const btn=document.createElement("button");
+ btn.className="btn";btn.textContent="স্লিপ প্রিন্ট করুন";
+ btn.onclick=()=>window.print();
+ resultBox.appendChild(btn);
+ resultBox.hidden=false;
+}
+
+$("lookupForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const voterNo=$("voterNo").value.trim();
+ const dob=$("voterDob").value;
+ message.textContent="খোঁজা হচ্ছে...";
+ resultBox.hidden=true;
  try{
-  const file=el("galleryFile").files[0];
-  const url=await uploadFile(file);
-  const type=file.type.startsWith("video/")?"video":"image";
-  const {error}=await db.from("site_gallery").insert({file_url:url,file_type:type});
+  const {data,error}=await client.rpc("lookup_voter_slip",{
+   p_data:{voter_no:voterNo,dob:dob}
+  });
   if(error)throw error;
-  msg("galleryMessage","ফাইল আপলোড হয়েছে!");
-  el("galleryFile").value="";
-  await loadGallery();
- }catch(e){msg("galleryMessage","সমস্যা: "+e.message);}
-}
-
-async function addPost(){
- const title=el("postTitle").value.trim();
- const content=el("postContent").value.trim();
- const file=el("postImage").files[0];
-
- if(!title||!content){
-  msg("postMessage","শিরোনাম ও বিস্তারিত লিখুন।");
-  return;
- }
-
- try{
-  let imageUrl=editingPostImageUrl;
-
-  if(file){
-   if(!file.type.startsWith("image/"))throw new Error("শুধু ছবি নির্বাচন করুন।");
-   imageUrl=await uploadFile(file);
+  if(!data){
+   message.textContent="তথ্য পাওয়া যায়নি। ভোটার নম্বর ও জন্মতারিখ যাচাই করুন।";
+   return;
   }
-
-  let result;
-  const postData={title,content,image_url:imageUrl||null};
-
-  if(editingPostId!==null){
-   result=await db.from("site_posts").update(postData).eq("Id",editingPostId);
-  }else{
-   result=await db.from("site_posts").insert(postData);
-  }
-
-  if(result.error)throw result.error;
-
-  msg("postMessage",editingPostId!==null?"নিউজ/নোটিশ আপডেট হয়েছে!":"নিউজ/নোটিশ প্রকাশিত হয়েছে!");
-  cancelEdit();
-  await loadPosts();
-
- }catch(e){
-  msg("postMessage","সংরক্ষণ হয়নি: "+e.message);
+  message.textContent="";
+  renderSlip(data);
+ }catch(error){
+  console.error("Voter lookup error:",error);
+  message.textContent="অনুসন্ধানে সমস্যা: "+(error.message||"আবার চেষ্টা করুন।");
  }
-}
-
-function editPost(id,title,content,imageUrl){
- editingPostId=id;
- editingPostImageUrl=imageUrl||"";
- el("postTitle").value=title||"";
- el("postContent").value=content||"";
- el("postImage").value="";
- el("postFormHeading").textContent="নিউজ/নোটিশ এডিট করুন";
- el("postSubmitBtn").textContent="পরিবর্তন সংরক্ষণ";
- el("cancelEditBtn").classList.remove("hidden");
-
- if(imageUrl){
-  el("postImagePreview").src=imageUrl;
-  el("postImagePreview").classList.remove("hidden");
- }else{
-  el("postImagePreview").classList.add("hidden");
- }
- msg("postMessage","নতুন ছবি দিলে আগের ছবির জায়গায় নতুন ছবি যুক্ত হবে।");
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function cancelEdit(){
- editingPostId=null;
- editingPostImageUrl="";
- el("postTitle").value="";
- el("postContent").value="";
- el("postImage").value="";
- el("postImagePreview").classList.add("hidden");
- el("postFormHeading").textContent="নিউজ ও নোটিশ প্রকাশ";
- el("postSubmitBtn").textContent="প্রকাশ করুন";
- el("cancelEditBtn").classList.add("hidden");
-}
-
-async function deletePost(id){
- if(!confirm("এই নিউজ/নোটিশ স্থায়ীভাবে মুছে ফেলবেন?"))return;
- const {error}=await db.from("site_posts").delete().eq("Id",id);
- if(error){alert("মুছে ফেলা যায়নি: "+error.message);return;}
- if(editingPostId===id)cancelEdit();
- alert("নিউজ/নোটিশ মুছে ফেলা হয়েছে।");
- await loadPosts();
-}
-
-async function loadPosts(){
- const {data,error}=await db.from("site_posts").select("*").order("Id",{ascending:false});
- if(error){el("postList").textContent="তালিকা লোড হয়নি: "+error.message;return;}
- el("postList").replaceChildren();
- if(!data||data.length===0){el("postList").textContent="এখনো কোনো নোটিশ নেই।";return;}
-
- data.forEach(p=>{
-  const box=document.createElement("div");
-  box.className="item";
-  const h=document.createElement("h4");
-  h.textContent=p.title||"";
-  const t=document.createElement("p");
-  t.textContent=p.content||"";
-  box.append(h);
-
-  if(p.image_url){
-   const image=document.createElement("img");
-   image.src=p.image_url;
-   image.alt="নিউজের ছবি";
-   image.className="preview";
-   box.append(image);
-  }
-
-  box.append(t);
-
-  const edit=document.createElement("button");
-  edit.className="edit-btn";
-  edit.textContent="এডিট করুন";
-  edit.onclick=()=>editPost(p.Id,p.title,p.content,p.image_url);
-
-  const del=document.createElement("button");
-  del.className="delete-btn";
-  del.textContent="ডিলিট করুন";
-  del.onclick=()=>deletePost(p.Id);
-
-  box.append(edit,del);
-  el("postList").append(box);
- });
-}
-
-async function deleteGalleryItem(id,url){
- if(!confirm("এই ছবি/ভিডিও স্থায়ীভাবে মুছে ফেলবেন?"))return;
- try{
-  const marker="/site-media/";
-  const index=url.indexOf(marker);
-  if(index===-1)throw new Error("ফাইলের ঠিকানা পাওয়া যায়নি।");
-  const path=decodeURIComponent(url.substring(index+marker.length));
-
-  const {error:storageError}=await db.storage.from("site-media").remove([path]);
-  if(storageError)throw storageError;
-
-  const {error:dbError}=await db.from("site_gallery").delete().eq("id",id);
-  if(dbError)throw dbError;
-
-  alert("ছবি/ভিডিও মুছে ফেলা হয়েছে।");
-  await loadGallery();
- }catch(e){alert("মুছে ফেলা যায়নি: "+e.message);}
-}
-
-async function loadGallery(){
- const {data,error}=await db.from("site_gallery").select("*").order("id",{ascending:false});
- if(error){el("galleryList").textContent="গ্যালারি লোড হয়নি: "+error.message;return;}
- el("galleryList").replaceChildren();
- if(!data||data.length===0){el("galleryList").textContent="গ্যালারিতে কোনো ছবি/ভিডিও নেই।";return;}
-
- data.forEach(item=>{
-  const box=document.createElement("div");
-  box.className="item";
-  const media=document.createElement(item.file_type==="video"?"video":"img");
-  media.src=item.file_url;
-  if(item.file_type==="video")media.controls=true;
-  const del=document.createElement("button");
-  del.className="delete-btn";
-  del.textContent="ডিলিট করুন";
-  del.onclick=()=>deleteGalleryItem(item.id,item.file_url);
-  box.append(media,del);
-  el("galleryList").append(box);
- });
-}
-
-async function logout(){
- await db.auth.signOut();
- location.reload();
-}
-
-db.auth.getSession().then(({data})=>{
- if(data.session)showPanel();
 });
+
+async function loadNotices(){
+ const list=$("noticeList");
+ try{
+  const {data,error}=await client.from("site_posts")
+   .select("Id,title,content,created_at,image_url")
+   .order("created_at",{ascending:false});
+  if(error)throw error;
+  list.replaceChildren();
+  if(!data||!data.length){
+   list.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";
+   return;
+  }
+  data.forEach(n=>{
+   const article=document.createElement("article");
+   article.className="notice";
+   const h=document.createElement("h3");
+   h.textContent=n.title||"নোটিশ";
+   article.appendChild(h);
+
+   if(n.image_url){
+    const img=document.createElement("img");
+    img.className="notice-image";
+    img.src=n.image_url;
+    img.alt=n.title||"সংবাদ বা নোটিশের ছবি";
+    img.loading="lazy";
+    img.onerror=()=>{img.style.display="none"};
+    article.appendChild(img);
+   }
+
+   const p=document.createElement("p");
+   p.textContent=n.content||"";
+   article.appendChild(p);
+
+   if(n.created_at){
+    const date=document.createElement("small");
+    const d=new Date(n.created_at);
+    date.textContent="প্রকাশের তারিখ: "+d.toLocaleDateString("bn-BD");
+    article.appendChild(date);
+   }
+   list.appendChild(article);
+  });
+ }catch(error){
+  list.textContent="নোটিশ লোড করা যায়নি।";
+  console.error("Notice load error:",error);
+ }
+}
+
+(async()=>{
+ await loadSiteContent();
+ await loadPublicGallery();
+ await loadNotices();
+})();
 </script>
 </body>
 </html>
