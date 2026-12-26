@@ -190,7 +190,6 @@ input,select{width:100%}.search-modes{display:grid;grid-template-columns:repeat(
 <section id="updates"><h2>সংবাদ ও আপডেট</h2><div class="box" id="noticeList">লোড হচ্ছে...</div></section>
 <section id="result"><h2>নির্বাচনের ফলাফল</h2><div class="box" id="rs">ফলাফল এখনো ঘোষণা হয়নি।</div></section>
 <section id="contact"><h2>যোগাযোগ</h2><div class="contact"><span class="ic" id="contactPic">✆</span><div><small>নাম</small><b id="contactName">মো: আরিফ মাঝি</b><small>নাম্বার</small><b class="no" id="ph">শীঘ্রই যোগ হবে</b></div><button id="copy" type="button" hidden>নম্বর কপি করুন</button></div></section>
-<div class="cta"><span class="dot symimg">প্রতীক</span><h2><span class="cname">মো: সুলতান মাঝি</span>-কে ভোট দিন</h2><button id="share" type="button">লিংক কপি করুন</button></div>
 </main>
 <div class="wrap page" id="p-profile" hidden><section><a href="#about">← ফিরে যান</a>
 <div class="photo"><img class="cphoto" src="candidate.jpg" alt="প্রার্থীর ছবি"></div><h2 style="text-align:center" class="cname">মো: সুলতান মাঝি</h2>
@@ -441,7 +440,6 @@ async function loadNotices(){
 }
 function copy(btn,text){const fail=()=>btn.textContent='কপি করা যায়নি';navigator.clipboard?navigator.clipboard.writeText(text).then(()=>btn.textContent='কপি হয়েছে',fail):fail()}
 $('copy').onclick=()=>copy($('copy'),$('ph').textContent);
-$('share').onclick=()=>copy($('share'),location.origin);
 function route(){
  const h=location.hash.slice(1), sub=['profile','gallery','slip','aware'].includes(h);
  $('home').hidden=sub;document.querySelector('main').hidden=sub;
