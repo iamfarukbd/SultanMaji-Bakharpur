@@ -117,6 +117,7 @@ input,select{width:100%}.search-modes{display:grid;grid-template-columns:repeat(
 .social-links{display:flex;justify-content:center;gap:24px;margin-top:10px}.social-links a{color:var(--seal);text-decoration:none;text-align:center}.social-icon{width:30px;height:30px;display:block;margin:auto}
 @media print{body *{visibility:hidden}#slipResult,#slipResult *{visibility:visible}#slipResult{position:absolute;left:0;top:0;width:100%}#slipResult button{display:none}}
 
+.contact .ic{overflow:hidden;width:76px;height:76px}.contact .ic img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -179,7 +180,7 @@ input,select{width:100%}.search-modes{display:grid;grid-template-columns:repeat(
 <section id="photos"><h2>প্রচারণার ছবি</h2><div class="gal" id="gal">লোড হচ্ছে...</div></section>
 <section id="updates"><h2>সংবাদ ও আপডেট</h2><div class="box" id="noticeList">লোড হচ্ছে...</div></section>
 <section id="result"><h2>নির্বাচনের ফলাফল</h2><div class="box" id="rs">ফলাফল এখনো ঘোষণা হয়নি।</div></section>
-<section id="contact"><h2>যোগাযোগ</h2><div class="contact"><span class="ic" aria-hidden="true">✆</span><div><small>নাম</small><b id="contactName">মো: আরিফ মাঝি</b><small>নাম্বার</small><b class="no" id="ph">শীঘ্রই যোগ হবে</b></div><button id="copy" type="button" hidden>নম্বর কপি করুন</button></div></section>
+<section id="contact"><h2>যোগাযোগ</h2><div class="contact"><span class="ic" id="contactPic">✆</span><div><small>নাম</small><b id="contactName">মো: আরিফ মাঝি</b><small>নাম্বার</small><b class="no" id="ph">শীঘ্রই যোগ হবে</b></div><button id="copy" type="button" hidden>নম্বর কপি করুন</button></div></section>
 <div class="cta"><span class="dot symimg">প্রতীক</span><h2><span class="cname">মো: সুলতান মাঝি</span>-কে ভোট দিন</h2><button id="share" type="button">লিংক কপি করুন</button></div>
 </main>
 <div class="wrap page" id="p-profile" hidden><section><a href="#about">← ফিরে যান</a>
@@ -271,6 +272,7 @@ async function loadSiteContent(){
   if(candidateSymbol)all('.symname').forEach(e=>e.textContent=candidateSymbol);
   if(symbolImage)all('.symimg').forEach(e=>{const i=el('img');i.src=symbolImage;i.alt='প্রতীক';e.replaceChildren(i)});
   if(v.intro)$('candidateIntro').textContent=v.intro;
+  if(v.contact_photo){const i=el('img');i.src=v.contact_photo;i.alt='যোগাযোগের ব্যক্তি';$('contactPic').replaceChildren(i)}
   if(v.contact_name)$('contactName').textContent=v.contact_name;
   if(v.contact_phone){$('ph').textContent=v.contact_phone;$('copy').hidden=false}
   showResult(v);

@@ -192,6 +192,7 @@ label{font-weight:bold;font-size:14px}
       <label>অন্য প্রার্থীর ছবি</label><input id="result_b_file" type="file" accept="image/jpeg,image/png,image/webp">
       <h3>যোগাযোগ</h3>
       <label>যোগাযোগের নাম</label><input id="contact_name" placeholder="মো: আরিফ মাঝি">
+      <label>যোগাযোগের ব্যক্তির ছবি</label><input id="contact_file" type="file" accept="image/jpeg,image/png,image/webp">
       <label>যোগাযোগের নাম্বার</label><input id="contact_phone" inputmode="tel">
       <button onclick="saveExtra()">সংরক্ষণ করুন</button>
       <div id="extraMsg" class="status hidden"></div>
@@ -648,6 +649,8 @@ async function saveExtra(){
     const records=extraKeys.map(k=>({content_key:k,content_value:document.getElementById(k).value.trim()}));
     const file=document.getElementById("result_b_file").files[0];
     if(file){const up=await uploadFile(file,"result");records.push({content_key:"result_b_photo",content_value:up.url})}
+    const pic=document.getElementById("contact_file").files[0];
+    if(pic){const up=await uploadFile(pic,"contact");records.push({content_key:"contact_photo",content_value:up.url})}
     const {error}=await db.from("site_content").upsert(records,{onConflict:"content_key"});
     if(error)throw error;
     message("extraMsg","সংরক্ষণ হয়েছে।");
