@@ -191,6 +191,7 @@ label{font-weight:bold;font-size:14px}
       <label>অন্য প্রার্থীর ভোট</label><input id="result_b_votes" type="number" min="0">
       <label>অন্য প্রার্থীর ছবি</label><input id="result_b_file" type="file" accept="image/jpeg,image/png,image/webp">
       <h3>যোগাযোগ</h3>
+      <label>যোগাযোগের নাম</label><input id="contact_name" placeholder="মো: আরিফ মাঝি">
       <label>যোগাযোগের নাম্বার</label><input id="contact_phone" inputmode="tel">
       <button onclick="saveExtra()">সংরক্ষণ করুন</button>
       <div id="extraMsg" class="status hidden"></div>
@@ -636,7 +637,7 @@ async function uploadSymbolPhoto(){
   }catch(e){message("symbolPhotoMsg","ছবি আপলোড হয়নি: "+e.message,true)}
 }
 
-const extraKeys=["result_a_votes","result_b_name","result_b_votes","contact_phone"];
+const extraKeys=["result_a_votes","result_b_name","result_b_votes","contact_name","contact_phone"];
 async function loadExtra(){
   const {data,error}=await db.from("site_content").select("content_key,content_value").in("content_key",extraKeys);
   if(error){message("extraMsg","তথ্য লোড হয়নি: "+error.message,true);return}
