@@ -1,208 +1,161 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
- <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1746">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#006a3c">
-<meta charset="UTF-8">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>মো: সুলতান মাঝি | বাখরপুর</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Baloo+Da+2:wght@700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#07543b;--deep:#063b2c;--gold:#e7c46c;--cream:#f7f8f2;--ink:#18382c;--muted:#718078}
+body{margin:0}
+
+/* ব্যালট কাগজ ও সিলের ধাঁচ: এক কলাম */
+:root{color-scheme:light;--ink:#2a1746;--paper:#f7f5fb;--card:#fff;--seal:#b3214f;--sun:#ffc43d;--mute:#645a78;--line:#ddd5ea}
+body{background:var(--paper);color:var(--ink);font:16px/1.65 'Hind Siliguri',sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:75px}
-body{margin:0;font-family:'Hind Siliguri',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7}
-header{background:rgba(5,55,40,.97);color:white;padding:12px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 4px 20px #001d1430}
-.brand{font-size:20px;font-weight:800;letter-spacing:.3px}
-.brand span{color:var(--gold)}
-nav{display:flex;gap:20px;align-items:center}
-nav a{color:white;text-decoration:none;font-weight:600;font-size:15px;transition:.2s}
-nav a:hover{color:var(--gold)}
-.menu{display:none;background:none;color:white;border:0;font-size:27px;cursor:pointer}
-.hero{max-width:none;margin:0;padding:65px 20px 75px;text-align:center;color:white;background:radial-gradient(circle at top right,#16815b 0,transparent 35%),linear-gradient(135deg,#052f24,#08714b 65%,#06432f);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;width:300px;height:300px;border:1px solid #ffffff18;border-radius:50%;right:-100px;bottom:-180px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05}
-.hero>p:first-child{display:inline-block;color:var(--gold);border:1px solid #e7c46c80;border-radius:30px;padding:6px 22px;font-weight:700;margin:0 0 12px}
-.hero h1{font-size:clamp(32px,6vw,52px);margin:12px 0 0;font-weight:800}
-.hero h2{color:var(--gold);font-size:22px;margin:4px 0}
-.hero p{font-size:16px}
-.candidate-photo{width:210px;height:245px;object-fit:cover;border-radius:100px 100px 24px 24px;border:5px solid var(--gold);margin:18px auto;display:block;box-shadow:0 15px 40px #001c1490}
-.btn{display:inline-block;background:linear-gradient(135deg,#f2d98d,#d9b45b);color:#173b2b;padding:12px 25px;border:0;border-radius:30px;text-decoration:none;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 5px 15px #00000018;transition:.2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px #00000025}
-section{padding:55px 20px;max-width:1120px;margin:auto}
-section>h2{font-size:29px;text-align:center;color:var(--green);margin:0 0 25px;font-weight:800}
-section>h2:after{content:"";display:block;width:55px;height:3px;background:var(--gold);margin:8px auto 0;border-radius:5px}
-.card{background:white;border-radius:18px;padding:27px;margin:15px 0;box-shadow:0 8px 30px #153c2a0c;border:1px solid #e8eee8}
-.about-photo{width:185px;height:215px;object-fit:cover;border-radius:18px;display:block;margin:0 auto 20px;border:4px solid var(--gold);box-shadow:0 8px 25px #00000016}
-#aboutCandidate{font-size:25px;color:var(--green)}
-#candidateIntro{text-align:center;font-size:17px}
-.countdown{display:flex;justify-content:center;gap:13px;flex-wrap:wrap}
-.countdown div{background:white;padding:17px 20px;border-radius:15px;text-align:center;min-width:85px;box-shadow:0 5px 18px #0000000b;border-bottom:3px solid var(--gold)}
-.countdown strong{display:block;font-size:29px;color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.pledge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.pledge-item{background:#fff;border:1px solid #e5eadf;border-left:4px solid var(--gold);border-radius:14px;padding:20px;box-shadow:0 6px 20px #153c2a0c}
-.pledge-item summary{color:var(--green);font-size:18px;font-weight:800;cursor:pointer;list-style:none}
-.pledge-item summary::-webkit-details-marker{display:none}
-.pledge-item summary:after{content:"+";float:right;color:#b18a32;font-size:24px;line-height:1}
-.pledge-item[open] summary:after{content:"−"}
-.pledge-intro{margin:12px 0;color:#53665a}
-.pledge-point{border-top:1px solid #edf0e9;padding:10px 0;margin:0}
-.pledge-number{color:#b18a32;font-weight:800;margin-right:7px}
-.grid .card{text-align:center;margin:0;transition:.25s}
-.grid .card:hover{transform:translateY(-5px);box-shadow:0 12px 28px #153c2a18}
-.grid .card h3{color:var(--green);font-size:21px}
-#center .card{text-align:center;background:linear-gradient(135deg,#fff,#f0f6ef)}
-#center .card h3{color:var(--green)}
-input,select{width:100%;padding:13px;border:1px solid #d2ded4;border-radius:10px;font:inherit;margin:7px 0 14px;background:white;outline:none}
-input:focus{border-color:var(--green);box-shadow:0 0 0 3px #07543b15}
-label{font-weight:700}
-.lookup-form{max-width:500px;margin:20px auto;text-align:left}
-.search-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
-.search-mode{padding:12px 5px;border:1px solid #b8c9bd;border-radius:10px;background:#f5f8f5;color:#174331;font-family:inherit;font-size:14px;cursor:pointer}
-.search-mode.active{background:var(--green);color:white;border-color:var(--green)}
-#lookupMessage{text-align:center;color:#9a5b16;font-weight:bold;min-height:25px}
-#searchResults{max-width:550px;margin:15px auto}
-.match-item{width:100%;padding:14px;margin:6px 0;text-align:left;background:#f3f7f3;border:1px solid #d5e0d7;border-radius:10px;font:inherit;color:var(--ink);cursor:pointer}
-.match-item strong{display:block;color:var(--green)}
-#slipResult{max-width:550px;margin:20px auto;padding:22px;border:2px dashed var(--green);background:white;border-radius:12px}
-#slipResult h3{text-align:center;color:var(--green)}
-.slip-photo{width:115px;height:140px;object-fit:cover;display:block;margin:12px auto;border:3px solid var(--gold);border-radius:8px}
-#slipResult p{padding:7px;border-bottom:1px solid #eee;margin:0}
-#slipResult .slip-note{text-align:center;font-size:12px}
-#symbolDisplay{text-align:center;margin:15px}
-#symbolDisplay img{max-width:100px;max-height:100px;object-fit:contain;display:block;margin:8px auto}
-footer{background:linear-gradient(135deg,#052e23,#07543b);color:white;text-align:center;padding:35px 20px}
-footer strong{font-size:22px;color:var(--gold)}
-footer .admin-photo{width:105px;height:105px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 5px 18px #0004;display:block;margin:25px auto 12px}
-footer .admin-name{color:var(--gold);font-size:21px;font-weight:800;margin:8px 0 2px}
-footer .admin-role{margin:0 0 18px}
-footer .social-links{display:flex;justify-content:center;align-items:center;gap:30px;margin:18px 0}
-footer .social-links a{color:white;text-decoration:none;font-size:15px;display:inline-block;transition:.2s}
-footer .social-links a:hover{color:var(--gold);transform:translateY(-3px)}
-footer .social-icon{width:30px;height:30px;display:block;margin:0 auto 4px}
-small{color:var(--muted)}
-.notice{border-bottom:1px solid #eee;padding:16px 0}
-.notice:last-child{border-bottom:0}
-.notice h3{margin:5px 0 10px;color:var(--green)}
-.notice p{white-space:pre-wrap;line-height:1.8}
-.notice-image{width:100%;max-height:420px;object-fit:contain;background:#f4f4f4;border-radius:12px;margin:10px 0;display:block}
-.gallery-preview{max-width:620px;margin:0 auto}
-.gallery-item{background:white;border-radius:15px;padding:10px;box-shadow:0 5px 20px #0000000c;overflow:hidden}
-.gallery-item img,.gallery-item video{width:100%;height:230px;object-fit:cover;border-radius:10px;display:block}
-.gallery-empty{text-align:center;padding:20px;color:var(--muted)}
-#voter .card{border-top:4px solid var(--gold)}
-#updates .card{padding:25px}
-@media(max-width:700px){
- header{padding:12px 5%}
- .brand{font-size:18px}
- .menu{display:block}
- nav{display:none;position:absolute;top:100%;left:0;right:0;background:#073c2d;padding:18px 25px;flex-direction:column;align-items:flex-start;gap:14px;box-shadow:0 8px 15px #0002}
- nav.open{display:flex}
- .hero{padding:48px 18px 55px}
- .hero h1{font-size:34px}
- .candidate-photo{width:185px;height:220px}
- section{padding:40px 17px}
- section>h2{font-size:25px}
- .grid{grid-template-columns:1fr}
- .pledge-grid{grid-template-columns:1fr}
- .search-modes{grid-template-columns:1fr}
- .card{padding:20px}
- .countdown{gap:8px}
- .countdown div{min-width:70px;padding:12px}
- .countdown strong{font-size:24px}
-}
-@media print{
- @page{size:A5 portrait;margin:10mm}
- body *{visibility:hidden!important}
- #slipResult,#slipResult *{visibility:visible!important}
- #slipResult{position:absolute;left:0;top:0;width:100%;max-width:none;border:1px solid #333;margin:0}
- #slipResult button{display:none!important}
-}
+html{scroll-behavior:smooth}
+h1,h2,.big{font-family:'Baloo Da 2','Hind Siliguri',sans-serif;line-height:1.25;margin:0}
+h2{font-size:1.6rem;margin-bottom:12px}
+.wrap{max-width:560px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.demo{background:var(--sun);text-align:center;font-weight:600;padding:6px 16px;font-size:.9rem}
+header{background:var(--ink);color:#fff;padding-block:24px 32px;text-align:center}
+header h1{font-size:2.6rem}
+header p{margin:4px 0}
+.photo{width:150px;height:170px;margin:8px auto 14px;border-radius:80px 80px 14px 14px;border:4px solid var(--sun);display:grid;place-items:center;background:#43296b}
+.seal{width:150px;height:150px;border-radius:50%;margin:20px auto 0;border:5px double var(--sun);background:var(--seal);display:grid;place-content:center;transform:rotate(-7deg)}
+.seal .big{font-size:2rem}
+section{padding-block:28px 4px;scroll-margin-top:8px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.count div,.box,details{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.count div{padding:10px 2px}
+.count b{display:block;font-size:1.7rem;color:var(--seal);font-variant-numeric:tabular-nums}
+.box{padding:16px}
+details{margin-bottom:10px}
+summary{cursor:pointer;padding:14px 44px 14px 16px;font-weight:600;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';position:absolute;right:16px;top:10px;font-size:1.5rem;color:var(--seal)}
+details[open] summary::after{content:'−'}
+details ul{margin:0;padding:0 16px 14px 36px;color:var(--mute)}
+dl{margin:0}dt{color:var(--mute);font-size:.9rem}dd{margin:0 0 10px;font-weight:600}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gal div{aspect-ratio:4/3;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--mute)}
+button{font:600 1rem 'Hind Siliguri',sans-serif;background:var(--seal);color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+footer{padding-block:28px 100px;text-align:center;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+nav a{color:var(--ink);text-decoration:none;font-weight:600}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:#fff;border-bottom:1px solid #49316b}
+.bar .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.bar .t{flex:1;line-height:1.3}.bar small{display:block;opacity:.75}
+.dot{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--seal);display:grid;place-items:center;border:3px solid var(--sun);font-size:.75rem;font-weight:600;flex:none}
+.pill{background:#fff;color:var(--ink);border-radius:30px;padding:8px 16px;text-decoration:none;font-weight:600}
+header{text-align:left;border-radius:0 0 28px 28px;padding-block:20px 24px}
+.chip{display:inline-block;border:1px solid #6b5390;border-radius:30px;padding:4px 14px;margin:3px 0;font-size:.95rem}
+.top{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:center;margin-block:16px}
+.top>*{min-width:0}
+.top .photo{width:100%;height:auto;aspect-ratio:4/5;margin:0;border-radius:24px;text-align:center}
+header h1{font-size:2.1rem}
+.mark{display:flex;justify-content:space-between;align-items:center;background:#43296b;border-radius:20px;padding:18px 20px}
+.mark .big{font-size:2.6rem;display:block;color:var(--sun)}
+.mark .dot{width:96px;height:96px;font-size:1rem}
+.slogan{text-align:center;margin:18px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.two a{background:#fff;color:var(--ink);border-radius:16px;padding:18px 8px;text-align:center;text-decoration:none;font-weight:600}
+.two a+a{background:#43296b;color:#fff}
+header .count div{background:#43296b;border-color:#6b5390}header .count b{color:#fff}
+.who{display:flex;gap:14px;align-items:center}.who .ph{width:90px;height:100px;border-radius:14px;background:var(--line);display:grid;place-items:center;flex:none}
+.who a,.box a{color:var(--seal);font-weight:600}
+#pledge{background:var(--ink);color:#fff;border-radius:24px;padding:22px 16px;margin-top:24px}
+#pledge details{background:#43296b;border-color:#6b5390}#pledge ul{color:#e7def5}#pledge summary::after{color:var(--sun)}
+.warn{background:#fff5dc;border:1px solid var(--sun);border-radius:16px;margin-top:14px}
+.warn summary::after{color:var(--seal)}
+.cta{background:var(--ink);color:#fff;border-radius:24px;text-align:center;padding:24px 16px;margin-top:28px}
+.cta .dot{margin:0 auto 12px;width:90px;height:90px}
+.cta button{background:#fff;color:var(--ink);width:100%}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;margin:auto;border:1px solid var(--line);border-radius:28px;padding:10px 8px;align-items:flex-end;font-size:.9rem;box-shadow:0 6px 20px #2a174633}
+nav .mid{text-align:center;margin-top:-34px}nav .mid .dot{width:58px;height:58px;margin:auto;background:var(--seal);color:#fff;border:5px solid #fff}
+label{display:block;font-weight:600}input{width:100%;font:inherit;padding:10px;margin:4px 0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+#res:not(:empty){margin-top:14px;border:2px dashed var(--seal);border-radius:12px;padding:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-weight:600}
+.row.win{background:#fff5dc;border:2px solid var(--sun)}
+.cong{background:var(--ink);color:#fff;border-radius:14px;text-align:center;padding:18px 12px;margin-block:12px}.cong .big{color:var(--sun);font-size:1.6rem;display:block}
+.dev{margin-top:22px;border-top:1px dashed var(--line);padding-top:16px}.dev p{margin:0 0 8px}
+.av{width:80px;height:80px;border-radius:50%;border:3px solid var(--seal);margin:0 auto 6px;display:grid;place-items:center;background:var(--card)}
+.dev b{color:var(--ink);display:block}.links{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.links a{border:1px solid var(--line);border-radius:30px;padding:6px 18px;background:var(--card);color:var(--seal);text-decoration:none;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.tabs button{background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px 4px;font-size:.9rem}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
+.gal img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.gal a.more{grid-column:1/-1;text-align:center;background:var(--ink);color:#fff;border-radius:10px;padding:12px;text-decoration:none;font-weight:600}
+#p-profile .photo{background:var(--ink);color:#fff}
+.row{align-items:center}.cand{display:flex;align-items:center;gap:10px;min-width:0}
+.cand img,.cand i{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;border:2px solid var(--seal)}
+.cand i{display:grid;place-items:center;font-style:normal;font-size:.7rem;color:var(--mute)}
+.contact{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--ink);color:#fff;border-radius:22px;border-top:5px solid var(--sun);padding:20px 18px}
+.contact .ic{width:64px;height:64px;border-radius:50%;background:var(--seal);border:3px solid var(--sun);display:grid;place-items:center;font-size:1.8rem}
+.contact small{display:block;opacity:.7}.contact b{display:block;font-size:1.15rem}.contact .no{font-size:1.45rem;color:var(--sun);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.contact button{grid-column:1/-1;background:#fff;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.photo{overflow:hidden}.photo img,.who .ph img,.av img{width:100%;height:100%;object-fit:cover}.av{overflow:hidden;width:96px;height:96px}
+.dot{overflow:hidden;text-align:center}.dot img{width:100%;height:100%;object-fit:contain}
+.mark .big{font-size:1.9rem}
+#pledge details p{margin:0;padding:0 16px 10px;color:#e7def5}.pledge-number{color:var(--sun);font-weight:700;margin-right:8px}
+.gal video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.notice img{width:100%;border-radius:10px}.notice p{white-space:pre-wrap}
+input,select{width:100%}.search-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 14px}
+.search-mode{background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px 4px;font-size:.9rem}
+.search-mode.active{background:var(--ink);color:#fff}
+.match-item{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);margin:6px 0}
+#slipResult{background:var(--card);border:2px dashed var(--seal);border-radius:12px;padding:16px;margin-top:14px}
+.slip-photo{width:110px;height:130px;object-fit:cover;display:block;margin:auto;border-radius:8px}
+.social-links{display:flex;justify-content:center;gap:24px;margin-top:10px}.social-links a{color:var(--seal);text-decoration:none;text-align:center}.social-icon{width:30px;height:30px;display:block;margin:auto}
+@media print{body *{visibility:hidden}#slipResult,#slipResult *{visibility:visible}#slipResult{position:absolute;left:0;top:0;width:100%}#slipResult button{display:none}}
+
 </style>
 </head>
 <body>
-<header>
-<div class="brand">SultanMaji<span>.Bakharpur</span></div>
-<button class="menu" id="menuToggle">☰</button>
-<nav id="nav">
-<a href="#home">হোম</a>
-<a href="#about">পরিচিতি</a>
-<a href="#election">নির্বাচন</a>
-<a href="#gallery">গ্যালারি</a>
-<a href="#updates">আপডেট</a>
-<a href="#voter">ভোটার স্লিপ</a>
-</nav>
-</header>
-<main>
-<section class="hero" id="home">
-<p>জনসেবাই অঙ্গীকার</p>
-<img class="candidate-photo" id="heroPhoto" src="candidate.jpg" alt="প্রার্থীর ছবি">
-<h1 id="heroCandidate">মো: সুলতান মাঝি</h1>
-<h2>মেম্বার পদপ্রার্থী</h2>
-<p>১২ নং চান্দ্রা ইউনিয়ন · ২ নং ওয়ার্ড<br>চাঁদপুর সদর, চাঁদপুর</p>
-<p>নির্বাচন ২০২৭ · ২১ জানুয়ারি ২০২৭</p>
-<a class="btn" href="#about">প্রার্থীর পরিচিতি</a>
-</section>
-<section id="election">
-<h2>নির্বাচনের সময়</h2>
-<p style="text-align:center">নির্বাচনের নির্ধারিত তারিখ: ২১ জানুয়ারি ২০২৭</p>
-<div class="countdown">
-<div><strong id="days">--</strong>দিন</div>
-<div><strong id="hours">--</strong>ঘণ্টা</div>
-<div><strong id="minutes">--</strong>মিনিট</div>
-<div><strong id="seconds">--</strong>সেকেন্ড</div>
-</div>
-</section>
-<section id="about">
-<h2>প্রার্থীর পরিচিতি</h2>
-<div class="card">
-<img class="about-photo" id="aboutPhoto" src="candidate.jpg" alt="প্রার্থীর ছবি">
-<h3 style="text-align:center" id="aboutCandidate">মো: সুলতান মাঝি</h3>
-<p id="candidateIntro">একজন সমাজকর্মী হিসেবে এলাকার মানুষের পাশে থাকার প্রত্যয় নিয়ে এগিয়ে চলা।</p>
-<p>পিতার নাম: আব্দুল কাশেম মাঝি</p>
-<p>মাতার নাম: আফিয়া খাতুন</p>
-<p>জন্ম তারিখ: ২৫ আগস্ট ১৯৭৩</p>
-<p>শিক্ষাগত যোগ্যতা: এস.এস.সি</p>
-<p>পেশা: সমাজকর্মী</p>
-<p>বৈবাহিক অবস্থা: বিবাহিত</p>
-<div id="symbolDisplay"></div>
-</div>
-</section>
-<section id="pledges">
-<h2>আমার অঙ্গীকার</h2>
-<div class="pledge-grid">
-<details class="pledge-item">
+<div class="bar"><div class="wrap"><span class="dot symimg">প্রতীক</span><div class="t"><b class="cname">মো: সুলতান মাঝি</b><small class="symname">প্রতীক পরে ঘোষণা করা হবে</small></div><a class="pill" href="#slip">ভোটার স্লিপ</a></div></div>
+<header id="home"><div class="wrap">
+<span class="chip">ইউনিয়ন পরিষদ নির্বাচন · ২১ জানুয়ারি ২০২৭</span>
+<div class="top"><div class="photo"><img class="cphoto" src="candidate.jpg" alt="প্রার্থীর ছবি"></div><div><p>মেম্বার পদপ্রার্থী</p><h1 class="cname">মো: সুলতান মাঝি</h1><span class="chip">২ নং ওয়ার্ড</span> <span class="chip">১২ নং চান্দ্রা ইউনিয়ন</span></div></div>
+<div class="mark"><div>নির্বাচনী প্রতীক<span class="big symname">প্রতীক পরে ঘোষণা করা হবে</span></div><span class="dot symimg">প্রতীক</span></div>
+<p class="slogan">“জনসেবাই অঙ্গীকার”</p>
+<div class="two"><a href="#pledge">অঙ্গীকার দেখুন</a><a href="#slip">ভোটার স্লিপ খুঁজুন</a></div>
+<p style="text-align:center">ভোটের বাকি</p><div class="count" id="count"></div>
+</div></header>
+<main class="wrap">
+<section id="about"><a class="box who" href="#profile" style="text-decoration:none;color:inherit"><div class="ph"><img class="cphoto" src="candidate.jpg" alt=""></div><div><h2>প্রার্থী পরিচিতি</h2><b class="cname">মো: সুলতান মাঝি</b><br><span style="color:var(--seal);font-weight:600">বিস্তারিত দেখুন →</span></div></a></section>
+<section id="pledge"><h2>আমার অঙ্গীকার</h2><details class="pledge-item">
 <summary>জনসেবা ও মানুষের পাশে থাকা</summary>
 <p class="pledge-intro">এলাকার মানুষের সুখে-দুঃখে পাশে থাকা, সবার কথা মনোযোগ দিয়ে শোনা এবং সামর্থ্য অনুযায়ী সহযোগিতা করা।</p>
 <p class="pledge-point"><span class="pledge-number">০১</span>সাধারণ মানুষের সমস্যা ও অভিযোগ মনোযোগ দিয়ে শুনব এবং সমাধানের উদ্যোগ নেব।</p>
 <p class="pledge-point"><span class="pledge-number">০২</span>অসহায়, দরিদ্র ও বিপদগ্রস্ত মানুষের পাশে দাঁড়ানোর চেষ্টা করব।</p>
 <p class="pledge-point"><span class="pledge-number">০৩</span>দল-মত নির্বিশেষে সকল মানুষের জন্য সমানভাবে কাজ করব।</p>
-</details>
-<details class="pledge-item">
+</details><details class="pledge-item">
 <summary>এলাকার উন্নয়ন</summary>
 <p class="pledge-intro">এলাকার প্রয়োজনীয় উন্নয়নমূলক কাজে উদ্যোগ নেওয়া এবং জনস্বার্থকে সর্বোচ্চ গুরুত্ব দেওয়া।</p>
 <p class="pledge-point"><span class="pledge-number">০১</span>এলাকার রাস্তা, ড্রেন ও যোগাযোগ ব্যবস্থার উন্নয়নে উদ্যোগ নেব।</p>
 <p class="pledge-point"><span class="pledge-number">০২</span>জনসাধারণের প্রয়োজনীয় উন্নয়নমূলক কাজ চিহ্নিত করে সংশ্লিষ্ট কর্তৃপক্ষের কাছে তুলে ধরব।</p>
 <p class="pledge-point"><span class="pledge-number">০৩</span>উন্নয়নমূলক কাজে এলাকাবাসীর মতামত ও অংশগ্রহণকে গুরুত্ব দেব।</p>
-</details>
-<details class="pledge-item">
+</details><details class="pledge-item">
 <summary>স্বচ্ছতা ও জবাবদিহি</summary>
 <p class="pledge-intro">দায়িত্ব পালনে সততা বজায় রাখা, কাজের স্বচ্ছতা নিশ্চিত করা এবং মানুষের কাছে জবাবদিহি করা।</p>
 <p class="pledge-point"><span class="pledge-number">০১</span>প্রতিটি দায়িত্ব সততা, নিষ্ঠা ও আন্তরিকতার সঙ্গে পালন করব।</p>
 <p class="pledge-point"><span class="pledge-number">০২</span>সরকারি সুযোগ-সুবিধা ও উন্নয়নমূলক কাজে স্বচ্ছতা বজায় রাখতে সচেষ্ট থাকব।</p>
 <p class="pledge-point"><span class="pledge-number">০৩</span>জনগণের মতামত ও অভিযোগকে গুরুত্ব দিয়ে জবাবদিহি নিশ্চিত করার চেষ্টা করব।</p>
-</details>
-<details class="pledge-item">
+</details><details class="pledge-item">
 <summary>নারী ও শিশুদের নিরাপত্তা</summary>
 <p class="pledge-intro">নারী ও শিশুদের নিরাপত্তা এবং অধিকার রক্ষায় সচেতন থাকব।</p>
 <p class="pledge-point"><span class="pledge-number">০১</span>নারী নির্যাতন, যৌতুক ও বাল্যবিবাহ প্রতিরোধে সামাজিক উদ্যোগ গ্রহণ করব।</p>
 <p class="pledge-point"><span class="pledge-number">০২</span>অসহায় ও নির্যাতিত নারীদের প্রয়োজনীয় সহায়তা পেতে সহযোগিতা করব।</p>
 <p class="pledge-point"><span class="pledge-number">০৩</span>শিশুদের নিরাপদ ও সুন্দর পরিবেশে বেড়ে ওঠার জন্য কাজ করব।</p>
-</details>
-<details class="pledge-item">
+</details><details class="pledge-item">
 <summary>মাদকমুক্ত ওয়ার্ড গড়ার অঙ্গীকার</summary>
 <p class="pledge-intro">নিজ ওয়ার্ডকে মাদকমুক্ত, নিরাপদ ও সুস্থ সমাজ হিসেবে গড়ে তুলতে সর্বাত্মক উদ্যোগ গ্রহণ করব।</p>
 <p class="pledge-point"><span class="pledge-number">০১</span>মাদক ব্যবসায়ী, মাদক সরবরাহকারী ও কারবারিদের বিরুদ্ধে আইনানুগ ব্যবস্থা গ্রহণে প্রশাসন ও আইনশৃঙ্খলা রক্ষাকারী বাহিনীকে সহযোগিতা করব।</p>
@@ -213,49 +166,33 @@ small{color:var(--muted)}
 <p class="pledge-point"><span class="pledge-number">০৬</span>মাদক ব্যবসা ও মাদকসেবনের ক্ষেত্রে কোনো ধরনের প্রভাব বা পক্ষপাতিত্বকে প্রশ্রয় না দিয়ে আইনানুগ ব্যবস্থা গ্রহণে সহযোগিতা করব।</p>
 <p class="pledge-point"><span class="pledge-number">০৭</span>মাদকাসক্তির কারণে বিপর্যস্ত পরিবারগুলোর পাশে দাঁড়াব এবং প্রয়োজনীয় সহায়তার ব্যবস্থা করতে উদ্যোগ নেব।</p>
 <p class="pledge-point"><span class="pledge-number">০৮</span>যুবসমাজকে খেলাধুলা, সাংস্কৃতিক কর্মকাণ্ড, শিক্ষা ও ইতিবাচক সামাজিক কাজে সম্পৃক্ত করার উদ্যোগ নেব।</p>
-</details>
-<details class="pledge-item">
+</details><details class="pledge-item">
 <summary>কৃষি ও পরিবেশ সংরক্ষণ</summary>
 <p class="pledge-intro">কৃষকদের কৃষি-সংক্রান্ত সরকারি সুযোগ-সুবিধা পেতে সহযোগিতা করব।</p>
 <p class="pledge-point"><span class="pledge-number">০১</span>কৃষিপণ্য পরিবহনের রাস্তা উন্নয়নে উদ্যোগ নেব।</p>
 <p class="pledge-point"><span class="pledge-number">০২</span>বৃক্ষরোপণ ও পরিবেশ সংরক্ষণে সামাজিক কার্যক্রম পরিচালনা করব।</p>
 <p class="pledge-point"><span class="pledge-number">০৩</span>জলাবদ্ধতা ও পরিবেশ দূষণ রোধে কার্যকর উদ্যোগ গ্রহণ করব।</p>
 <p class="pledge-point"><span class="pledge-number">০৪</span>খাল, জলাশয় ও প্রাকৃতিক পরিবেশ রক্ষায় জনসচেতনতা সৃষ্টি করব।</p>
-</details>
-</div>
-</section>
-<section id="center">
-<div class="card">
-<h2>ভোটকেন্দ্র</h2>
-<h3>৯৮ নং পশ্চিম বাখরপুর সরকারি প্রাথমিক বিদ্যালয়</h3>
-<p>চান্দ্রা ইউনিয়ন, চাঁদপুর সদর, চাঁদপুর</p>
-<a class="btn" target="_blank" rel="noopener" href="https://maps.app.goo.gl/panzGJBj5xX4nWwK8?g_st=ac">ভোটকেন্দ্রের Google Maps লোকেশন</a>
-</div>
-</section>
-<section id="gallery">
-<h2>ছবি ও ভিডিও গ্যালারি</h2>
-<div id="publicGallery" class="gallery-preview">
-<p class="gallery-empty">গ্যালারি লোড হচ্ছে...</p>
-</div>
-<p style="text-align:center;margin:22px 0 0">
-<a class="btn" href="gallery.html">আরও ছবি দেখুন</a>
-</p>
-</section>
-<section id="updates">
-<h2>সংবাদ ও আপডেট</h2>
-<div id="noticeList" class="card">নোটিশ লোড হচ্ছে...</div>
-</section>
-<section id="voter">
-<div class="card">
-<p style="text-align:center">ভোটার তথ্য</p>
-<h2>ভোটার স্লিপ অনুসন্ধান</h2>
-<p style="text-align:center">যেকোনো একটি পদ্ধতি বেছে নিয়ে অনুসন্ধান করুন।</p>
+</details></section>
+<section><details class="warn"><summary>ভোটার সচেতনতা</summary><ul><li>কেন্দ্র ও সময় আগে জেনে নিন</li><li>গোপন কক্ষে নিজের পছন্দে ভোট দিন</li></ul></details></section>
+<section id="center"><h2>ভোটের দিন</h2><div class="box"><dl><dt>তারিখ</dt><dd>২১ জানুয়ারি ২০২৭</dd><dt>ভোটকেন্দ্র</dt><dd><a href="https://maps.app.goo.gl/panzGJBj5xX4nWwK8" target="_blank" rel="noopener">৯৮ নং পশ্চিম বাখরপুর সরকারি প্রাথমিক বিদ্যালয় (ম্যাপে দেখুন ↗)</a></dd></dl></div></section>
+<section id="photos"><h2>প্রচারণার ছবি</h2><div class="gal" id="gal">লোড হচ্ছে...</div></section>
+<section id="updates"><h2>সংবাদ ও আপডেট</h2><div class="box" id="noticeList">লোড হচ্ছে...</div></section>
+<section id="result"><h2>নির্বাচনের ফলাফল</h2><div class="box" id="rs">ফলাফল এখনো ঘোষণা হয়নি।</div></section>
+<section id="contact"><h2>যোগাযোগ</h2><div class="contact"><span class="ic" aria-hidden="true">✆</span><div><small>নাম</small><b class="cname">মো: সুলতান মাঝি</b><small>নাম্বার</small><b class="no" id="ph">শীঘ্রই যোগ হবে</b></div><button id="copy" type="button" hidden>নম্বর কপি করুন</button></div></section>
+<div class="cta"><span class="dot symimg">প্রতীক</span><h2><span class="cname">মো: সুলতান মাঝি</span>-কে ভোট দিন</h2><button id="share" type="button">লিংক কপি করুন</button></div>
+</main>
+<div class="wrap page" id="p-profile" hidden><section><a href="#about">← ফিরে যান</a>
+<div class="photo"><img class="cphoto" src="candidate.jpg" alt="প্রার্থীর ছবি"></div><h2 style="text-align:center" class="cname">মো: সুলতান মাঝি</h2>
+<div class="box"><p id="candidateIntro">একজন সমাজকর্মী হিসেবে এলাকার মানুষের পাশে থাকার প্রত্যয় নিয়ে এগিয়ে চলা।</p><dl><dt>পিতার নাম</dt><dd>আব্দুল কাশেম মাঝি</dd><dt>মাতার নাম</dt><dd>আফিয়া খাতুন</dd><dt>জন্ম তারিখ</dt><dd>২৫ আগস্ট ১৯৭৩</dd><dt>শিক্ষাগত যোগ্যতা</dt><dd>এস.এস.সি</dd><dt>পেশা</dt><dd>সমাজকর্মী</dd><dt>বৈবাহিক অবস্থা</dt><dd>বিবাহিত</dd></dl></div></section></div>
+<div class="wrap page" id="p-gallery" hidden><section><a href="#photos">← ফিরে যান</a><h2>সব ছবি ও ভিডিও</h2><div class="gal" id="all"></div></section></div>
+<div class="wrap page" id="p-slip" hidden><section><a href="#home">← ফিরে যান</a><h2>ভোটার স্লিপ খুঁজুন</h2><div class="box">
 <form id="lookupForm" class="lookup-form">
 <label>সার্চ পদ্ধতি</label>
 <div class="search-modes">
 <button type="button" class="search-mode active" data-mode="name">নাম দিয়ে</button>
-<button type="button" class="search-mode" data-mode="id">ভোটার আইডি দিয়ে</button>
-<button type="button" class="search-mode" data-mode="dob">জন্মতারিখ দিয়ে</button>
+<button type="button" class="search-mode" data-mode="id">আইডি কার্ড দিয়ে</button>
+<button type="button" class="search-mode" data-mode="dob">নাম ও জন্ম তারিখ</button>
 </div>
 <div id="nameField">
 <label>ভোটারের নাম</label>
@@ -271,36 +208,15 @@ small{color:var(--muted)}
 <label>জন্মতারিখ</label>
 <input id="voterDob" type="date">
 </div>
-<button class="btn" type="submit">স্লিপ খুঁজুন</button>
+<button  type="submit">স্লিপ খুঁজুন</button>
 </form>
 <p id="lookupMessage" role="status"></p>
 <div id="searchResults"></div>
 <div id="slipResult" hidden></div>
-<p style="text-align:center"><small>এটি প্রার্থীর পক্ষ থেকে দেওয়া সহায়ক স্লিপ; নির্বাচন কমিশনের সরকারি স্লিপ নয়।</small></p>
-</div>
-</section>
-<section>
-<h2>যোগাযোগ</h2>
-<p style="text-align:center">আপনার মতামত ও পরামর্শ স্বাগত।</p>
-</section>
-</main>
-
-<footer>
-  <strong id="footerCandidate">মো: সুলতান মাঝি</strong>
-  <p>মেম্বার পদপ্রার্থী · ২০২৭</p>
-  <p>বাখরপুর, ২ নং ওয়ার্ড, চান্দ্রা ইউনিয়ন</p>
-
-  <img
-    class="admin-photo"
-    src="IMG_20261216_080810.png"
-    alt="Faruk Mollah"
-    onerror="this.style.display='none'"
-  >
-
-  <h3 class="admin-name">Faruk Mollah</h3>
-  <p class="admin-role">Website Developer & Admin</p>
-
-  <div class="social-links">
+<p id="lookupMessage" role="status"></p><div id="searchResults"></div></div>
+<p><small>এটি প্রার্থীর পক্ষ থেকে দেওয়া সহায়ক স্লিপ; নির্বাচন কমিশনের সরকারি স্লিপ নয়।</small></p></section></div>
+<footer class="wrap"><b class="cname">মো: সুলতান মাঝি</b>, মেম্বার পদপ্রার্থী
+<div class="dev"><p>ওয়েবসাইট তৈরি করেছেন</p><div class="av"><img src="IMG_20261216_080810.png" alt="Faruk Mollah"></div><b>Faruk Mollah</b><span>Website Developer &amp; Admin</span><div class="social-links">
     <a href="https://www.facebook.com/IamFaruk.Online"
        target="_blank" rel="noopener noreferrer"
        aria-label="Facebook Page">
@@ -318,100 +234,60 @@ small{color:var(--muted)}
       </svg>
       WhatsApp
     </a>
-  </div>
-</footer>
-
+  </div></div></footer>
+<nav><a href="#home">হোম</a><a href="#slip">স্লিপ</a><a class="mid" href="#pledge"><span class="dot symimg">প্রতীক</span>অঙ্গীকার</a><a href="#center">কেন্দ্র</a><a href="#result">ফলাফল</a></nav>
 <script>
-const SUPABASE_URL="https://hwcajmwiuhxhhlgirrbk.supabase.co";
-const SUPABASE_KEY="sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR";
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let candidateName="মো: সুলতান মাঝি";
-let candidatePhoto="candidate.jpg";
-let candidateSymbol="প্রতীক পরে ঘোষণা করা হবে";
-let symbolImage="";
-let searchMode="name";
-const $=id=>document.getElementById(id);
-$("menuToggle").onclick=()=>{$("nav").classList.toggle("open")};
-document.querySelectorAll("#nav a").forEach(a=>a.addEventListener("click",()=>$("nav").classList.remove("open")));
-
-function countdown(){
- const target=new Date("2027-01-21T00:00:00+06:00").getTime();
- const diff=Math.max(0,target-Date.now());
- $("days").textContent=Math.floor(diff/86400000);
- $("hours").textContent=Math.floor(diff%86400000/3600000);
- $("minutes").textContent=Math.floor(diff%3600000/60000);
- $("seconds").textContent=Math.floor(diff%60000/1000);
+const client=window.supabase.createClient("https://hwcajmwiuhxhhlgirrbk.supabase.co","sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR");
+const $=id=>document.getElementById(id), all=s=>document.querySelectorAll(s);
+let candidateName="মো: সুলতান মাঝি",candidatePhoto="candidate.jpg",candidateSymbol="",symbolImage="",searchMode="name";
+const num=n=>Number(n).toLocaleString('bn-BD');
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function tick(){
+ let s=Math.max(0,Math.floor((new Date('2027-01-21T00:00:00+06:00')-Date.now())/1000));
+ $('count').replaceChildren(...[[Math.floor(s/86400),'দিন'],[Math.floor(s%86400/3600),'ঘণ্টা'],[Math.floor(s%3600/60),'মিনিট'],[s%60,'সেকেন্ড']].map(([v,l])=>{const d=el('div');d.append(el('b',num(v)),l);return d}));
 }
-countdown();
-setInterval(countdown,1000);
-
+tick();setInterval(tick,1000);
+function showResult(v){
+ const a=v.result_a_votes, b=v.result_b_votes, done=!!a&&!!b;
+ const list=[{name:candidateName,photo:candidatePhoto,votes:a},{name:v.result_b_name||'প্রতিদ্বন্দ্বী প্রার্থী',photo:v.result_b_photo,votes:b}];
+ const w=done&&+a!==+b?(+a>+b?list[0]:list[1]):null;
+ $('rs').replaceChildren(...list.map(c=>{
+  const row=el('div',null,'row'+(c===w?' win':'')), who=el('span',null,'cand');
+  if(c.photo){const i=el('img');i.src=c.photo;i.alt='';who.append(i)}else who.append(el('i','ছবি'));
+  who.append(c.name);row.append(who,el('span',done?num(c.votes)+' ভোট':'অপেক্ষমাণ'));return row}));
+ if(w){const c=el('div','জয়ী','cong');c.append(el('span',w.name,'big'),'আপনাকে আন্তরিক অভিনন্দন!');$('rs').append(c)}
+ else $('rs').append(el('p',done?'দুই প্রার্থীর ভোট সমান।':'ফলাফল এখনো ঘোষণা হয়নি।'));
+}
 async function loadSiteContent(){
  try{
   const {data,error}=await client.from("site_content").select("content_key,content_value");
   if(error)throw error;
-  const values={};
-  (data||[]).forEach(row=>values[row.content_key]=row.content_value||"");
-  if(values.candidate)candidateName=values.candidate;
-  if(values.candidate_photo)candidatePhoto=values.candidate_photo;
-  if(values.symbol)candidateSymbol=values.symbol;
-  if(values.symbol_image)symbolImage=values.symbol_image;
-  $("heroCandidate").textContent=candidateName;
-  $("aboutCandidate").textContent=candidateName;
-  $("footerCandidate").textContent=candidateName;
-  if(values.intro)$("candidateIntro").textContent=values.intro;
-  $("heroPhoto").src=candidatePhoto;
-  $("aboutPhoto").src=candidatePhoto;
-  $("symbolDisplay").replaceChildren();
-  const symbolTitle=document.createElement("h3");
-  symbolTitle.textContent="নির্বাচনী প্রতীক: "+(candidateSymbol||"প্রতীক পরে ঘোষণা করা হবে");
-  $("symbolDisplay").appendChild(symbolTitle);
-  if(symbolImage){
-   const img=document.createElement("img");
-   img.src=symbolImage;img.alt="নির্বাচনী প্রতীক";
-   $("symbolDisplay").appendChild(img);
-  }
- }catch(error){console.error("Site content load error:",error)}
+  const v={};(data||[]).forEach(r=>v[r.content_key]=r.content_value||"");
+  if(v.candidate)candidateName=v.candidate;
+  if(v.candidate_photo)candidatePhoto=v.candidate_photo;
+  candidateSymbol=v.symbol||"";symbolImage=v.symbol_image||"";
+  all('.cname').forEach(e=>e.textContent=candidateName);
+  all('.cphoto').forEach(e=>e.src=candidatePhoto);
+  if(candidateSymbol)all('.symname').forEach(e=>e.textContent=candidateSymbol);
+  if(symbolImage)all('.symimg').forEach(e=>{const i=el('img');i.src=symbolImage;i.alt='প্রতীক';e.replaceChildren(i)});
+  if(v.intro)$('candidateIntro').textContent=v.intro;
+  if(v.contact_phone){$('ph').textContent=v.contact_phone;$('copy').hidden=false}
+  showResult(v);
+ }catch(e){console.error(e);showResult({})}
 }
-$("heroPhoto").onerror=()=>{$("heroPhoto").src="candidate.jpg"};
-$("aboutPhoto").onerror=()=>{$("aboutPhoto").src="candidate.jpg"};
-
-async function loadPublicGallery(){
- const gallery=$("publicGallery");
- try{
-  const {data,error}=await client.from("site_gallery")
-   .select("id,file_url,file_type")
-   .order("id",{ascending:false})
-   .limit(1);
-  if(error)throw error;
-  gallery.replaceChildren();
-  if(!data||!data.length){
-   gallery.innerHTML='<p class="gallery-empty">এখনো কোনো ছবি বা ভিডিও প্রকাশ করা হয়নি।</p>';
-   return;
-  }
-  const item=data[0];
-  const box=document.createElement("div");
-  box.className="gallery-item";
-  if(item.file_type==="video"){
-   const video=document.createElement("video");
-   video.src=item.file_url;
-   video.controls=true;
-   video.preload="metadata";
-   box.appendChild(video);
-  }else{
-   const img=document.createElement("img");
-   img.src=item.file_url;
-   img.alt="সর্বশেষ গ্যালারির ছবি";
-   img.loading="lazy";
-   img.onerror=()=>{img.alt="ছবি লোড করা যায়নি"};
-   box.appendChild(img);
-  }
-  gallery.appendChild(box);
- }catch(error){
-  console.error("Gallery load error:",error);
-  gallery.innerHTML='<p class="gallery-empty">গ্যালারি লোড করা যায়নি। পরে আবার চেষ্টা করুন।</p>';
- }
+function media(item){
+ const m=el(item.file_type==="video"?'video':'img');m.src=item.file_url;
+ if(item.file_type==="video"){m.controls=true;m.preload="metadata"}else{m.alt="প্রচারণার ছবি";m.loading="lazy"}
+ return m;
 }
-
+async function loadGallery(){
+ const {data,error}=await client.from("site_gallery").select("id,file_url,file_type").order("id",{ascending:false});
+ if(error){$('gal').textContent='গ্যালারি লোড করা যায়নি।';return}
+ if(!data.length){$('gal').textContent='এখনো কোনো ছবি প্রকাশ করা হয়নি।';return}
+ $('all').replaceChildren(...data.map(media));
+ $('gal').replaceChildren(...data.slice(0,4).map(media));
+ if(data.length>4){const a=el('a','আরও দেখুন (+'+num(data.length-4)+')','more');a.href='#gallery';$('gal').append(a)}
+}
 const message=$("lookupMessage");
 const resultBox=$("slipResult");
 
@@ -539,54 +415,28 @@ $("lookupForm").addEventListener("submit",async e=>{
  }
 });
 
-async function loadNotices(){
- const list=$("noticeList");
- try{
-  const {data,error}=await client.from("site_posts")
-   .select("id,title,content,created_at,image_url")
-   .order("created_at",{ascending:false});
-  if(error)throw error;
-  list.replaceChildren();
-  if(!data||!data.length){
-   list.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";
-   return;
-  }
-  data.forEach(n=>{
-   const article=document.createElement("article");
-   article.className="notice";
-   const h=document.createElement("h3");
-   h.textContent=n.title||"নোটিশ";
-   article.appendChild(h);
-   if(n.image_url){
-    const img=document.createElement("img");
-    img.className="notice-image";
-    img.src=n.image_url;
-    img.alt=n.title||"সংবাদ বা নোটিশের ছবি";
-    img.loading="lazy";
-    img.onerror=()=>{img.style.display="none"};
-    article.appendChild(img);
-   }
-   const p=document.createElement("p");
-   p.textContent=n.content||"";
-   article.appendChild(p);
-   if(n.created_at){
-    const date=document.createElement("small");
-    date.textContent="প্রকাশের তারিখ: "+new Date(n.created_at).toLocaleDateString("bn-BD");
-    article.appendChild(date);
-   }
-   list.appendChild(article);
-  });
- }catch(error){
-  list.textContent="নোটিশ লোড করা যায়নি।";
-  console.error("Notice load error:",error);
- }
-}
 
-(async()=>{
- await loadSiteContent();
- await loadPublicGallery();
- await loadNotices();
-})();
+async function loadNotices(){
+ const list=$('noticeList');
+ const {data,error}=await client.from("site_posts").select("*").order("created_at",{ascending:false});
+ if(error){list.textContent='নোটিশ লোড করা যায়নি।';return}
+ if(!data.length){list.textContent='এখনো কোনো নোটিশ প্রকাশ করা হয়নি।';return}
+ list.replaceChildren(...data.map(n=>{
+  const a=el('article',null,'notice');a.append(el('h3',n.title||'নোটিশ'));
+  if(n.image_url){const i=el('img');i.src=n.image_url;i.alt='';a.append(i)}
+  a.append(el('p',n.content||''));return a}));
+}
+function copy(btn,text){const fail=()=>btn.textContent='কপি করা যায়নি';navigator.clipboard?navigator.clipboard.writeText(text).then(()=>btn.textContent='কপি হয়েছে',fail):fail()}
+$('copy').onclick=()=>copy($('copy'),$('ph').textContent);
+$('share').onclick=()=>copy($('share'),location.origin);
+function route(){
+ const h=location.hash.slice(1), sub=['profile','gallery','slip'].includes(h);
+ $('home').hidden=sub;document.querySelector('main').hidden=sub;
+ ['profile','gallery','slip'].forEach(p=>$('p-'+p).hidden=h!==p);
+ if(sub)scrollTo({top:0,behavior:'instant'});else if(h)$(h)?.scrollIntoView({behavior:'instant'});
+}
+addEventListener('hashchange',route);route();
+(async()=>{await loadSiteContent();await loadGallery();await loadNotices()})();
 </script>
 </body>
 </html>

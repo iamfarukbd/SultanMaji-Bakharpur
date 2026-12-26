@@ -68,6 +68,7 @@ label{font-weight:bold;font-size:14px}
     <button data-tab="gallery" onclick="showTab('gallery',this)">গ্যালারি</button>
     <button data-tab="notices" onclick="showTab('notices',this)">নোটিশ বোর্ড</button>
     <button data-tab="candidate" onclick="showTab('candidate',this)">প্রার্থীর তথ্য</button>
+    <button data-tab="result" onclick="showTab('result',this)">ফলাফল ও যোগাযোগ</button>
   </nav>
 
   <section id="tab-dashboard" class="tab">
@@ -181,6 +182,20 @@ label{font-weight:bold;font-size:14px}
       <div id="symbolPhotoMsg" class="status hidden"></div>
     </div>
   </section>
+  <section id="tab-result" class="tab hidden">
+    <div class="card">
+      <h3>ফলাফল</h3>
+      <p class="small">শুধু ঘোষিত ফলাফল লিখুন। দুটি সংখ্যা দিলেই ওয়েবসাইটে জয়ীর নাম দেখাবে।</p>
+      <label>আমাদের প্রার্থীর ভোট</label><input id="result_a_votes" type="number" min="0">
+      <label>অন্য প্রার্থীর নাম</label><input id="result_b_name">
+      <label>অন্য প্রার্থীর ভোট</label><input id="result_b_votes" type="number" min="0">
+      <label>অন্য প্রার্থীর ছবি</label><input id="result_b_file" type="file" accept="image/jpeg,image/png,image/webp">
+      <h3>যোগাযোগ</h3>
+      <label>যোগাযোগের নাম্বার</label><input id="contact_phone" inputmode="tel">
+      <button onclick="saveExtra()">সংরক্ষণ করুন</button>
+      <div id="extraMsg" class="status hidden"></div>
+    </div>
+  </section>
 </section>
 </main>
 
@@ -251,6 +266,7 @@ async function verifyAdmin(user){
   await loadGallery();
   await loadNotices();
   await loadCandidate();
+  await loadExtra();
 }
 async function logout(){await db.auth.signOut();location.reload()}
 async function checkSession(){
@@ -618,6 +634,23 @@ async function uploadSymbolPhoto(){
     if(error){await db.storage.from("site-media").remove([up.path]);throw error}
     message("symbolPhotoMsg","প্রতীকের ছবি আপলোড হয়েছে।");
   }catch(e){message("symbolPhotoMsg","ছবি আপলোড হয়নি: "+e.message,true)}
+}
+
+const extraKeys=["result_a_votes","result_b_name","result_b_votes","contact_phone"];
+async function loadExtra(){
+  const {data,error}=await db.from("site_content").select("content_key,content_value").in("content_key",extraKeys);
+  if(error){message("extraMsg","তথ্য লোড হয়নি: "+error.message,true);return}
+  (data||[]).forEach(x=>document.getElementById(x.content_key).value=x.content_value||"");
+}
+async function saveExtra(){
+  try{
+    const records=extraKeys.map(k=>({content_key:k,content_value:document.getElementById(k).value.trim()}));
+    const file=document.getElementById("result_b_file").files[0];
+    if(file){const up=await uploadFile(file,"result");records.push({content_key:"result_b_photo",content_value:up.url})}
+    const {error}=await db.from("site_content").upsert(records,{onConflict:"content_key"});
+    if(error)throw error;
+    message("extraMsg","সংরক্ষণ হয়েছে।");
+  }catch(e){message("extraMsg","সংরক্ষণ হয়নি: "+e.message,true)}
 }
 
 checkSession();
