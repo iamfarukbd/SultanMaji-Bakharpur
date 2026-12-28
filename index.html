@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a1746">
 <link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>মো: সুলতান মাঝি | বাখরপুর</title>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sultanmaji-bakharpur.vercel.app/">
@@ -156,6 +158,9 @@ button.wide{width:100%}
 #fz{width:100%;accent-color:var(--seal)}#fout{width:100%;border-radius:16px;margin-bottom:10px}
 nav a{font-size:.8rem;text-align:center;line-height:1.3;min-width:0}nav{gap:4px}
 .contact .callbtn{grid-column:1/-1;display:block;text-align:center;background:#fff;color:var(--ink);border-radius:8px;padding:14px;font-weight:600;font-size:1.15rem;text-decoration:none}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:2px;padding:8px 6px;border-radius:22px;left:8px;right:8px}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;line-height:1.25;padding:6px 1px;border-radius:14px}
+nav svg{width:22px;height:22px}nav a.on{background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -308,7 +313,7 @@ i.complete?start():(i.onload=start,i.onerror=()=>s.remove());setTimeout(start,40
       WhatsApp
     </a>
   </div></div></footer>
-<nav><a href="#home">হোম</a><a href="#slip">স্লিপ</a><a class="mid" href="#pledge"><span class="dot symimg">প্রতীক</span>অঙ্গীকার</a><a href="#center">কেন্দ্র</a><a href="#result">ফলাফল</a><a href="#frame">মোবাইল ফ্রেম</a></nav>
+<nav><a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>হোম</span></a><a href="#slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>স্লিপ</span></a><a href="#center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>কেন্দ্র</span></a><a href="#pledge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM15 5h4v16H5V5h4M9 14l2 2 4-4"/></svg><span>অঙ্গীকার</span></a><a href="#result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7"/></svg><span>ফলাফল</span></a><a href="#frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/></svg><span>মোবাইল ফ্রেম</span></a></nav>
 <script>
 const client=window.supabase.createClient("https://hwcajmwiuhxhhlgirrbk.supabase.co","sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR");
 const $=id=>document.getElementById(id), all=s=>document.querySelectorAll(s);
@@ -583,6 +588,9 @@ function route(){
  if(sub)scrollTo({top:0,behavior:'instant'});else if(h)$(h)?.scrollIntoView({behavior:'instant'});
 }
 addEventListener('hashchange',route);route();
+function mark(){const h=location.hash||'#home';all('nav a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')===h))}
+addEventListener('hashchange',mark);mark();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
 const digits=x=>x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^0-9]/g,'');
 $('cform').addEventListener('submit',async e=>{
  e.preventDefault();
