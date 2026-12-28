@@ -150,6 +150,11 @@ button.wide{width:100%}
 .gal{align-items:start}.gal figure{margin:0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .gal figure img,.gal figure video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0;display:block}
 .gal figcaption{padding:8px 10px;font-weight:600;font-size:.95rem;line-height:1.45;border-top:3px solid var(--sun);overflow-wrap:anywhere}
+#fc{width:100%;border-radius:16px;display:block;touch-action:none}
+.pick{display:block;text-align:center;background:var(--ink);color:#fff;border-radius:10px;padding:13px;margin:12px 0;cursor:pointer}
+.sr{position:absolute;opacity:0;width:1px;height:1px}.sr:focus-visible+#fctl,.pick:focus-within{outline:3px solid var(--sun)}
+#fz{width:100%;accent-color:var(--seal)}#fout{width:100%;border-radius:16px;margin-bottom:10px}
+nav a{font-size:.8rem;text-align:center;line-height:1.3;min-width:0}nav{gap:4px}
 </style>
 </head>
 <body>
@@ -273,6 +278,15 @@ i.complete?start():(i.onload=start,i.onerror=()=>s.remove());setTimeout(start,40
 <label for="tn">ট্র্যাকিং নম্বর</label><input id="tn" placeholder="CMP-1001" required>
 <label for="tp">মোবাইল নম্বর</label><input id="tp" inputmode="tel" required>
 <button class="wide">অবস্থা দেখুন</button><p id="tmsg" role="status"></p></form></section></div>
+<div class="wrap page" id="p-frame" hidden><section><a href="#home">← ফিরে যান</a><h2>মোবাইল ফ্রেম</h2>
+<p>আপনার ছবি বসিয়ে সমর্থন জানান।</p>
+<canvas id="fc" width="1080" height="1080" aria-label="ফ্রেমের নমুনা"></canvas>
+<label class="pick" for="ff">আপনার ছবি বাছাই করুন</label><input id="ff" type="file" accept="image/*" class="sr">
+<div id="fctl" hidden><label for="fz">ছবি ছোট-বড় করুন</label><input id="fz" type="range" min="1" max="3" step="0.02" value="1">
+<small>ছবি সরাতে আঙুল দিয়ে টানুন।</small>
+<button type="button" class="wide" id="fdl">ডাউনলোড করুন</button></div>
+<p id="fmsg" role="status"></p><img id="fout" alt="আপনার তৈরি ফ্রেম" hidden>
+<small>আপনার ছবি কোথাও আপলোড হয় না, আপনার ফোনেই ফ্রেম তৈরি হয়।</small></section></div>
 <footer class="wrap"><div class="visits" id="visits" hidden><div><b id="vTotal"></b>মোট ভিজিটর</div><div><b id="vToday"></b>আজকের ভিজিটর</div></div><div class="thanks"><small>ধন্যবাদান্তে</small><b class="cname">মো: সুলতান মাঝি</b><span class="role">মেম্বার পদপ্রার্থী</span><p>২নং ওয়ার্ড, ১২ নং চান্দ্রা ইউনিয়ন</p></div>
 <div class="dev"><p>ওয়েবসাইট তৈরি করেছেন</p><div class="av"><img src="IMG_20261216_080810.png" alt="Faruk Mollah"></div><b>Faruk Mollah</b><span>Website Developer &amp; Admin</span><div class="social-links">
     <a href="https://www.facebook.com/IamFaruk.Online"
@@ -293,7 +307,7 @@ i.complete?start():(i.onload=start,i.onerror=()=>s.remove());setTimeout(start,40
       WhatsApp
     </a>
   </div></div></footer>
-<nav><a href="#home">হোম</a><a href="#slip">স্লিপ</a><a class="mid" href="#pledge"><span class="dot symimg">প্রতীক</span>অঙ্গীকার</a><a href="#center">কেন্দ্র</a><a href="#result">ফলাফল</a></nav>
+<nav><a href="#home">হোম</a><a href="#slip">স্লিপ</a><a class="mid" href="#pledge"><span class="dot symimg">প্রতীক</span>অঙ্গীকার</a><a href="#center">কেন্দ্র</a><a href="#result">ফলাফল</a><a href="#frame">মোবাইল ফ্রেম</a></nav>
 <script>
 const client=window.supabase.createClient("https://hwcajmwiuhxhhlgirrbk.supabase.co","sb_publishable_QkEgXjoiCSH8zHiIRd56VQ_LGoKxCJR");
 const $=id=>document.getElementById(id), all=s=>document.querySelectorAll(s);
@@ -333,6 +347,7 @@ async function loadSiteContent(){
   if(v.contact_name)$('contactName').textContent=v.contact_name;
   if(v.contact_phone){$('ph').textContent=v.contact_phone;$('copy').hidden=false}
   showResult(v);
+  loadFrameArt();
   showVideo(v.video_url||'');
   const ev=(v.events||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]);
   $('eventList').replaceChildren(...ev.map(p=>{const d=el('div',null,'box ev'), info=el('div');
@@ -351,6 +366,62 @@ function showVideo(u){
  const a=el('a','ভিডিও না চললে এখানে চাপুন ↗');a.href=u;a.target='_blank';a.rel='noopener';
  $('vbox').replaceChildren(f,a);
 }
+const fc=$('fc'),cx=fc.getContext('2d');
+let fUser=null,fCand=null,fSym=null,fx=0,fy=0,fdrag=null;
+function pic(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function loadFrameArt(){
+ [fCand,fSym]=await Promise.all([pic(candidatePhoto),pic(symbolImage)]);
+ if(!fCand)fCand=await pic('candidate.jpg');
+ try{await Promise.all([document.fonts.load('800 60px "Baloo Da 2"','আমি'),document.fonts.load('600 40px "Hind Siliguri"','আমি')])}catch(e){}
+ drawFrame();
+}
+function circle(x,y,r,fill){cx.beginPath();cx.arc(x,y,r,0,7);if(fill){cx.fillStyle=fill;cx.fill()}}
+function cover(img,x,y,r,zoom,dx,dy){
+ const k=Math.max(2*r/img.width,2*r/img.height)*zoom,w=img.width*k,h=img.height*k;
+ cx.save();circle(x,y,r);cx.clip();cx.drawImage(img,x-w/2+dx,y-h/2+dy,w,h);cx.restore();
+}
+function text(t,x,y,size,color,max,weight=800){
+ cx.fillStyle=color;cx.textAlign='center';
+ do{cx.font=weight+' '+size+'px "Baloo Da 2","Hind Siliguri",sans-serif';size-=2}while(cx.measureText(t).width>max&&size>16);
+ cx.fillText(t,x,y);
+}
+function drawFrame(){
+ const g=cx.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#0b7a3b');g.addColorStop(1,'#033d1f');
+ cx.fillStyle=g;cx.fillRect(0,0,1080,1080);
+ cx.save();cx.globalAlpha=.13;['ভোট','দিন','ভোট','দিন'].forEach((t,i)=>text(t,115,100+i*78,82,'#fff',180));cx.restore();
+ cx.fillStyle='#006a4e';cx.fillRect(850,45,180,108);circle(930,99,33,'#f42a41');cx.strokeStyle='#fff';cx.lineWidth=4;cx.strokeRect(850,45,180,108);
+ circle(540,440,396,'#e32636');circle(540,440,376,'#fff');
+ const R=358;
+ if(fUser){const z=+$('fz').value,k=Math.max(2*R/fUser.width,2*R/fUser.height)*z;
+  const mx=(fUser.width*k)/2-R,my=(fUser.height*k)/2-R;
+  fx=Math.max(-mx,Math.min(mx,fx));fy=Math.max(-my,Math.min(my,fy));
+  cover(fUser,540,440,R,z,fx,fy);
+ }else{circle(540,440,R,'#ddd5ea');circle(540,350,110,'#a99cc0');cx.save();circle(540,440,R);cx.clip();circle(540,720,230,'#a99cc0');cx.restore()}
+ cx.fillStyle='#e32636';cx.fillRect(0,907,1080,16);cx.fillStyle='#fff';cx.fillRect(0,923,1080,157);
+ circle(540,735,195,'#fff');circle(540,735,185,'#d51f2e');
+ const w=candidateName.split(' '),last=w.pop();
+ text('আমি',540,620,46,'#fff',220);
+ text(w.join(' ')||last,540,697,66,'#fff',340);
+ text(w.length?last+'কে':'কে',540,772,66,'#fff',340);
+ text('সমর্থন করি',540,852,58,'#ffe14d',300);
+ if(fCand){circle(890,745,128,'#e32636');circle(890,745,118,'#fff');cover(fCand,890,745,112,1,0,0)}
+ if(fSym){circle(190,745,128,'#e32636');circle(190,745,118,'#fff');const k=Math.min(160/fSym.width,160/fSym.height);cx.drawImage(fSym,190-fSym.width*k/2,745-fSym.height*k/2,fSym.width*k,fSym.height*k)}
+ text('মেম্বার পদপ্রার্থী',540,1000,62,'#04602d',1000);
+ text('২ নং ওয়ার্ড · ১২ নং চান্দ্রা ইউনিয়ন পরিষদ',540,1052,38,'#d51f2e',1000,600);
+}
+$('ff').onchange=()=>{const file=$('ff').files[0];if(!file)return;const url=URL.createObjectURL(file),i=new Image();
+ i.onload=()=>{fUser=i;fx=0;fy=Math.max(0,i.height*358/Math.min(i.width,i.height)-358)*0.7;$('fz').value=1;$('fctl').hidden=false;$('fout').hidden=true;$('fmsg').textContent='';drawFrame();URL.revokeObjectURL(url)};
+ i.onerror=()=>{$('fmsg').textContent='ছবিটি খোলা যায়নি। অন্য ছবি দিন।'};i.src=url};
+$('fz').oninput=()=>{$('fout').hidden=true;drawFrame()};
+fc.onpointerdown=e=>{if(!fUser)return;fdrag=[e.clientX,e.clientY];fc.setPointerCapture(e.pointerId)};
+fc.onpointermove=e=>{if(!fdrag)return;const k=1080/fc.clientWidth;fx+=(e.clientX-fdrag[0])*k;fy+=(e.clientY-fdrag[1])*k;fdrag=[e.clientX,e.clientY];$('fout').hidden=true;drawFrame()};
+fc.onpointerup=fc.onpointercancel=()=>fdrag=null;
+$('fdl').onclick=()=>{
+ let url;try{url=fc.toDataURL('image/jpeg',0.92)}catch(e){$('fmsg').textContent='ডাউনলোড করা যায়নি। স্ক্রিনশট নিন।';return}
+ $('fout').src=url;$('fout').hidden=false;
+ const a=el('a');a.href=url;a.download='sultan-maji-frame.jpg';document.body.append(a);a.click();a.remove();
+ $('fmsg').textContent='ডাউনলোড না হলে নিচের ছবিটি চেপে ধরে সেভ করুন।';
+};
 function media(item){
  const m=el(item.file_type==="video"?'video':'img');m.src=item.file_url;
  if(item.file_type==="video"){m.controls=true;m.preload="metadata"}else{m.alt=item.title||"জনসংযোগের ছবি";m.loading="lazy"}
@@ -506,9 +577,9 @@ async function loadNotices(){
 function copy(btn,text){const fail=()=>btn.textContent='কপি করা যায়নি';navigator.clipboard?navigator.clipboard.writeText(text).then(()=>btn.textContent='কপি হয়েছে',fail):fail()}
 $('copy').onclick=()=>copy($('copy'),$('ph').textContent);
 function route(){
- const h=location.hash.slice(1), sub=['profile','gallery','slip','aware','howto','complain'].includes(h);
+ const h=location.hash.slice(1), sub=['profile','gallery','slip','aware','howto','complain','frame'].includes(h);
  $('home').hidden=sub;document.querySelector('main').hidden=sub;
- ['profile','gallery','slip','aware','howto','complain'].forEach(p=>$('p-'+p).hidden=h!==p);
+ ['profile','gallery','slip','aware','howto','complain','frame'].forEach(p=>$('p-'+p).hidden=h!==p);
  if(sub)scrollTo({top:0,behavior:'instant'});else if(h)$(h)?.scrollIntoView({behavior:'instant'});
 }
 addEventListener('hashchange',route);route();
