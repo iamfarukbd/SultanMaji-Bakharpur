@@ -70,6 +70,7 @@ label{font-weight:bold;font-size:14px}
     <button data-tab="candidate" onclick="showTab('candidate',this)">প্রার্থীর তথ্য</button>
     <button data-tab="result" onclick="showTab('result',this)">ফলাফল ও যোগাযোগ</button>
     <button data-tab="complaints" onclick="showTab('complaints',this);loadComplaints()">অভিযোগ ও মতামত</button>
+    <button data-tab="events" onclick="showTab('events',this);loadEvents()">গণসংযোগ সূচি</button>
   </nav>
 
   <section id="tab-dashboard" class="tab">
@@ -129,6 +130,7 @@ label{font-weight:bold;font-size:14px}
   <section id="tab-gallery" class="tab hidden">
     <div class="card">
       <h3>গ্যালারিতে ছবি / ভিডিও যোগ করুন</h3>
+      <label>শিরোনাম (ছবির নিচে দেখাবে)</label><input id="galleryTitle" maxlength="150" placeholder="যেমন: ৫ জানুয়ারি, মাঝি বাড়িতে মতবিনিময়">
       <input id="galleryFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
       <button onclick="uploadGallery()">আপলোড করুন</button>
       <div id="galleryMsg" class="status hidden"></div>
@@ -171,6 +173,13 @@ label{font-weight:bold;font-size:14px}
       <div id="candidateMsg" class="status hidden"></div>
     </div>
     <div class="card">
+      <h3>ভিডিও বার্তার লিংক</h3>
+      <p class="small">YouTube বা Facebook ভিডিওর লিংক দিন (Public বা Unlisted)। সরাতে চাইলে খালি রেখে সংরক্ষণ করুন।</p>
+      <input id="video_url" type="url" placeholder="https://youtu.be/..." disabled>
+      <button id="videoBtn" onclick="saveVideo()" disabled>ভিডিও লিংক সংরক্ষণ করুন</button>
+      <div id="videoMsg" class="status hidden"></div>
+    </div>
+    <div class="card">
       <h3>প্রার্থীর ছবি</h3>
       <input id="candidatePhoto" type="file" accept="image/jpeg,image/png,image/webp">
       <button onclick="uploadCandidatePhoto()">ছবি আপলোড করুন</button>
@@ -188,6 +197,16 @@ label{font-weight:bold;font-size:14px}
       <h3>অভিযোগ ও মতামত</h3>
       <button class="secondary" onclick="loadComplaints()">রিফ্রেশ</button>
       <div id="complaintList"></div>
+    </div>
+  </section>
+
+  <section id="tab-events" class="tab hidden">
+    <div class="card">
+      <h3>গণসংযোগের সূচি</h3>
+      <p class="small">প্রতি লাইনে একটি অনুষ্ঠান লিখুন: তারিখ | সময় ও ধরন | স্থান<br>যেমন: ৫ জানুয়ারি | বিকাল ৪টা, উঠান বৈঠক | মাঝি বাড়ি<br>অনুষ্ঠান শেষ হলে লাইনটি মুছে সংরক্ষণ করুন।</p>
+      <textarea id="events" style="min-height:180px" disabled></textarea>
+      <button id="eventsBtn" onclick="saveEvents()" disabled>সূচি সংরক্ষণ করুন</button>
+      <div id="eventsMsg" class="status hidden"></div>
     </div>
   </section>
 
@@ -277,6 +296,7 @@ async function verifyAdmin(user){
   await loadGallery();
   await loadNotices();
   await loadCandidate();
+  await loadVideo();
   await loadExtra();
 }
 async function logout(){await db.auth.signOut();location.reload()}
@@ -507,16 +527,16 @@ async function uploadGallery(){
     message("galleryMsg","আপলোড হচ্ছে...");
     const uploaded=await uploadFile(file,"gallery");
     const type=file.type.startsWith("video/")?"video":"image";
-    const {error}=await db.from("site_gallery").insert({file_url:uploaded.url,file_type:type});
+    const {error}=await db.from("site_gallery").insert({file_url:uploaded.url,file_type:type,title:document.getElementById("galleryTitle").value.trim()||null});
     if(error){await db.storage.from("site-media").remove([uploaded.path]);throw error}
     message("galleryMsg","গ্যালারিতে আপলোড হয়েছে।");
-    document.getElementById("galleryFile").value="";
+    document.getElementById("galleryFile").value="";document.getElementById("galleryTitle").value="";
     await loadGallery();await refreshDashboard();
   }catch(e){message("galleryMsg","আপলোড হয়নি: "+e.message,true)}
 }
 async function loadGallery(){
   const box=document.getElementById("galleryList");box.textContent="লোড হচ্ছে...";
-  const {data,error}=await db.from("site_gallery").select("id,file_url,file_type").order("id",{ascending:false}).limit(200);
+  const {data,error}=await db.from("site_gallery").select("*").order("id",{ascending:false}).limit(200);
   if(error){box.textContent="গ্যালারি লোড হয়নি: "+error.message;return}
   box.replaceChildren();
   if(!data.length){box.textContent="গ্যালারিতে কোনো ফাইল নেই।";return}
@@ -528,7 +548,13 @@ async function loadGallery(){
       const img=document.createElement("img");img.src=item.file_url;img.alt="Gallery";div.appendChild(img);
     }
     const del=document.createElement("button");del.className="danger";del.textContent="মুছুন";del.onclick=()=>deleteGallery(item);
-    div.appendChild(del);box.appendChild(div);
+    const title=document.createElement("input");title.value=item.title||"";title.maxLength=150;title.placeholder="শিরোনাম লিখুন";
+    const save=document.createElement("button");save.textContent="শিরোনাম সংরক্ষণ";
+    save.onclick=async()=>{
+      const {data,error}=await db.from("site_gallery").update({title:title.value.trim()||null}).eq("id",item.id).select("id");
+      message("galleryMsg",error||!data.length?"শিরোনাম সংরক্ষণ হয়নি: "+(error?error.message:"অনুমতি নেই"):"শিরোনাম সংরক্ষণ হয়েছে।",!!error||!data.length);
+    };
+    div.append(title,save,del);box.appendChild(div);
   });
 }
 async function deleteGallery(item){
@@ -689,6 +715,32 @@ async function loadComplaints(){
     st.onchange=async()=>{const {error}=await db.from("complaints").update({status:st.value}).eq("id",c.id);if(error)alert("অবস্থা বদলায়নি: "+error.message)};
     div.append(head,p,date,st,del);box.appendChild(div);
   });
+}
+
+async function loadEvents(){
+  const {data,error}=await db.from("site_content").select("content_value").eq("content_key","events");
+  if(error){message("eventsMsg","সূচি লোড হয়নি: "+error.message,true);return}
+  document.getElementById("events").value=data[0]?.content_value||"";
+  document.getElementById("events").disabled=false;document.getElementById("eventsBtn").disabled=false;
+}
+async function saveEvents(){
+  const {error}=await db.from("site_content").upsert({content_key:"events",content_value:document.getElementById("events").value.trim()},{onConflict:"content_key"});
+  if(error){message("eventsMsg","সংরক্ষণ হয়নি: "+error.message,true);return}
+  message("eventsMsg","সূচি সংরক্ষণ হয়েছে।");
+}
+
+async function loadVideo(){
+  const {data,error}=await db.from("site_content").select("content_value").eq("content_key","video_url");
+  if(error){message("videoMsg","লিংক লোড হয়নি: "+error.message,true);return}
+  document.getElementById("video_url").value=data[0]?.content_value||"";
+  document.getElementById("video_url").disabled=false;document.getElementById("videoBtn").disabled=false;
+}
+async function saveVideo(){
+  const url=document.getElementById("video_url").value.trim();
+  if(url&&!/^https:\/\/([\w-]+\.)?(youtube\.com|youtu\.be|facebook\.com|fb\.watch)\//.test(url)){message("videoMsg","শুধু YouTube বা Facebook লিংক দিন।",true);return}
+  const {error}=await db.from("site_content").upsert({content_key:"video_url",content_value:url},{onConflict:"content_key"});
+  if(error){message("videoMsg","সংরক্ষণ হয়নি: "+error.message,true);return}
+  message("videoMsg","ভিডিও লিংক সংরক্ষণ হয়েছে।");
 }
 
 checkSession();
