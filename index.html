@@ -155,6 +155,7 @@ button.wide{width:100%}
 .sr{position:absolute;opacity:0;width:1px;height:1px}.sr:focus-visible+#fctl,.pick:focus-within{outline:3px solid var(--sun)}
 #fz{width:100%;accent-color:var(--seal)}#fout{width:100%;border-radius:16px;margin-bottom:10px}
 nav a{font-size:.8rem;text-align:center;line-height:1.3;min-width:0}nav{gap:4px}
+.contact .callbtn{grid-column:1/-1;display:block;text-align:center;background:#fff;color:var(--ink);border-radius:8px;padding:14px;font-weight:600;font-size:1.15rem;text-decoration:none}
 </style>
 </head>
 <body>
@@ -227,7 +228,7 @@ i.complete?start():(i.onload=start,i.onerror=()=>s.remove());setTimeout(start,40
 <section id="updates"><h2>সংবাদ ও আপডেট</h2><div class="box" id="noticeList">লোড হচ্ছে...</div></section>
 <section id="result"><h2>নির্বাচনের ফলাফল</h2><div class="box" id="rs">ফলাফল এখনো ঘোষণা হয়নি।</div></section>
 <section id="opinion"><h2>অভিযোগ ও মতামত</h2><div class="box"><p style="margin-top:0">এলাকার সমস্যা বা আপনার পরামর্শ আমাদের জানান।</p><a class="howbtn" href="#complain">লিখে জানান →</a></div></section>
-<section id="contact"><h2>যোগাযোগ</h2><div class="contact"><span class="ic" id="contactPic">✆</span><div><small>নাম</small><b id="contactName">মো: আরিফ মাঝি</b><small>নাম্বার</small><b class="no" id="ph">শীঘ্রই যোগ হবে</b></div><button id="copy" type="button" hidden>নম্বর কপি করুন</button></div></section>
+<section id="contact"><h2>যোগাযোগ</h2><div class="contact"><span class="ic" id="contactPic">✆</span><div><small>নাম</small><b id="contactName">মো: আরিফ মাঝি</b><small>নাম্বার</small><b class="no" id="ph">শীঘ্রই যোগ হবে</b></div><a id="call" class="callbtn" hidden>📞 কল করুন</a></div></section>
 </main>
 <div class="wrap page" id="p-profile" hidden><section><a href="#about">← ফিরে যান</a>
 <div class="photo"><img class="cphoto" src="candidate.jpg" alt="প্রার্থীর ছবি"></div><h2 style="text-align:center" class="cname">মো: সুলতান মাঝি</h2>
@@ -345,7 +346,7 @@ async function loadSiteContent(){
   if(v.intro)$('candidateIntro').textContent=v.intro;
   if(v.contact_photo){const i=el('img');i.src=v.contact_photo;i.alt='যোগাযোগের ব্যক্তি';$('contactPic').replaceChildren(i)}
   if(v.contact_name)$('contactName').textContent=v.contact_name;
-  if(v.contact_phone){$('ph').textContent=v.contact_phone;$('copy').hidden=false}
+  if(v.contact_phone){$('ph').textContent=v.contact_phone;$('call').href='tel:'+v.contact_phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^0-9+]/g,'');$('call').hidden=false}
   showResult(v);
   loadFrameArt();
   showVideo(v.video_url||'');
@@ -575,7 +576,6 @@ async function loadNotices(){
   a.append(el('p',n.content||''));return a}));
 }
 function copy(btn,text){const fail=()=>btn.textContent='কপি করা যায়নি';navigator.clipboard?navigator.clipboard.writeText(text).then(()=>btn.textContent='কপি হয়েছে',fail):fail()}
-$('copy').onclick=()=>copy($('copy'),$('ph').textContent);
 function route(){
  const h=location.hash.slice(1), sub=['profile','gallery','slip','aware','howto','complain','frame'].includes(h);
  $('home').hidden=sub;document.querySelector('main').hidden=sub;
