@@ -132,7 +132,7 @@ label{font-weight:bold;font-size:14px}
       <p class="small">প্রতি A4 পাতায় ৬টি স্লিপ (২ কলাম × ৩ সারি)। প্রতিটি স্লিপে প্রার্থীর নাম, ছবি ও প্রতীকের তথ্য থাকবে। আগে ৬টি নমুনা তৈরি করে লেখা ও ছাপার মান যাচাই করুন।</p>
       <p class="small">এটি ব্যক্তিগত তথ্যসম্বলিত ফাইল। PDF শুধু অনুমোদিত ব্যক্তির কাছে রাখুন এবং নিরাপদে সংরক্ষণ করুন। এটি সরকারি পরিচয়পত্র নয়।</p>
       <button onclick="printBulkVoterSlips(true)">৬টি নমুনা দেখুন / PDF</button>
-      <button class="secondary" onclick="printBulkVoterSlips(false)">সব ভোটারের স্লিপ ডাউনলোড</button>
+      <button class="secondary" onclick="printBulkVoterSlips(false)">সব ভোটারের স্লিপ তৈরি</button>
       <div id="bulkSlipMsg" class="status hidden"></div>
     </div>
   </section>
@@ -650,7 +650,7 @@ async function loadCandidate(){
   if(error){message("candidateMsg","তথ্য লোড হয়নি: "+error.message,true);return}
   const values={};(data||[]).forEach(x=>values[x.content_key]=x.content_value);
   document.getElementById("candidateName").value=values.candidate||"মো: সুলতান মাঝি";
-  document.getElementById("candidateIntro").value=values.intro||"মেম্বার পদপ্রার্থী, ২নং ওয়ার্ড, ১২নং চান্দ্রা ইউনিয়ন";
+  document.getElementById("candidateIntro").value=values.intro||"";
   document.getElementById("candidateSymbol").value=values.symbol||"";
 }
 async function saveCandidate(){
@@ -778,11 +778,10 @@ async function printBulkVoterSlips(sampleOnly){
     if(!allRows.length)throw new Error("কোনো ভোটারের তথ্য পাওয়া যায়নি。");
     const {data:metaRows,error:metaError}=await db.from("site_content")
       .select("content_key,content_value")
-      .in("content_key",["candidate","intro","symbol","candidate_photo","symbol_image"]);
+      .in("content_key",["candidate","symbol","candidate_photo","symbol_image"]);
     if(metaError)throw metaError;
     const meta={};(metaRows||[]).forEach(x=>meta[x.content_key]=x.content_value||"");
     const candidateName=meta.candidate||"প্রার্থীর নাম নির্ধারিত হয়নি";
-    const candidateIntro=meta.intro||"মেম্বার পদপ্রার্থী, ২নং ওয়ার্ড, ১২নং চান্দ্রা ইউনিয়ন";
     const symbolName=meta.symbol||"প্রতীক বরাদ্দ হয়নি";
     const candidatePhoto=meta.candidate_photo||"";
     const symbolPhoto=meta.symbol_image||"";
@@ -793,7 +792,7 @@ async function printBulkVoterSlips(sampleOnly){
         <article class="slip">
           <div class="candidate">
             <div class="photo">${candidatePhoto?`<img src="${escapeHTML(candidatePhoto)}" alt="প্রার্থীর ছবি">`:'<span>ছবি</span>'}</div>
-            <div class="candidateText"><strong>${escapeHTML(candidateName)}</strong>${candidateIntro?`<small>${escapeHTML(candidateIntro)}</small>`:""}</div>
+            <div class="candidateText"><strong>${escapeHTML(candidateName)}</strong><small>মেম্বার পদপ্রার্থী, ২নং ওয়ার্ড, ১২নং চান্দ্রা ইউনিয়ন</small></div>
             <div class="symbol">${symbolPhoto?`<img src="${escapeHTML(symbolPhoto)}" alt="প্রতীকের ছবি">`:'<span>প্রতীক</span>'}<small>${escapeHTML(symbolName)}</small></div>
           </div>
           <h3>ভোটার তথ্য স্লিপ <small>${i+j+1} / ${rows.length}</small></h3>
@@ -812,7 +811,6 @@ async function printBulkVoterSlips(sampleOnly){
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>ভোটার তথ্য স্লিপ</title>
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
       <style>
       *{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Bengali',sans-serif;color:#111}
       .sheet{width:210mm;height:297mm;padding:7mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:3mm;page-break-after:always;break-after:page}
@@ -837,38 +835,9 @@ async function printBulkVoterSlips(sampleOnly){
       @media print{.sheet{margin:0;box-shadow:none}}
       </style></head><body>${sheets.join("")}</body></html>`;
     popup.document.open();popup.document.write(doc);popup.document.close();
-    message("bulkSlipMsg","PDF তৈরি হচ্ছে। অনুগ্রহ করে অপেক্ষা করুন...");
+    message("bulkSlipMsg",(sampleOnly?"৬টি নমুনা":"মোট "+rows.length+"টি স্লিপ")+" প্রস্তুত। প্রিন্টে গিয়ে Save as PDF নির্বাচন করুন।");
     popup.focus();
-    await new Promise((resolve,reject)=>{
-      const started=Date.now();
-      const check=()=>{
-        if(popup.closed){reject(new Error("PDF উইন্ডো বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।"));return}
-        if(typeof popup.html2pdf==="function"){resolve();return}
-        if(Date.now()-started>20000){reject(new Error("PDF তৈরির লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"));return}
-        setTimeout(check,250);
-      };
-      check();
-    });
-    try{await popup.document.fonts.ready}catch(_e){}
-    const images=Array.from(popup.document.images);
-    await Promise.all(images.map(img=>{
-      if(img.complete)return Promise.resolve();
-      return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,10000)});
-    }));
-    const exportStyle=popup.document.createElement("style");
-    exportStyle.textContent="body{background:#fff!important}.sheet{margin:0!important;box-shadow:none!important;width:210mm;height:297mm;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}";
-    popup.document.head.appendChild(exportStyle);
-    const filename=sampleOnly?"voter-slips-sample.pdf":"all-voter-slips.pdf";
-    await popup.html2pdf().set({
-      margin:0,
-      filename,
-      image:{type:"jpeg",quality:0.98},
-      html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false},
-      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-      pagebreak:{mode:["css","legacy"]}
-    }).from(popup.document.body).save();
-    message("bulkSlipMsg",(sampleOnly?"৬টি নমুনার":"সব "+rows.length+"টি ভোটারের")+" PDF ডাউনলোড শুরু হয়েছে।");
-    popup.close();
+    setTimeout(()=>popup.print(),1800);
   }catch(e){
     popup.close();
     message("bulkSlipMsg","তৈরি করা যায়নি: "+(e.message||e),true);
