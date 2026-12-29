@@ -129,9 +129,9 @@ label{font-weight:bold;font-size:14px}
 
     <div class="card">
       <h3>ভোটার তথ্য স্লিপ PDF</h3>
-      <p class="small">প্রতি A4 পাতায় ৮টি স্লিপ (২ কলাম × ৪ সারি)। আগে ৮টি নমুনা তৈরি করে লেখা ও ছাপার মান যাচাই করুন।</p>
+      <p class="small">প্রতি A4 পাতায় ৬টি স্লিপ (২ কলাম × ৩ সারি)। প্রতিটি স্লিপে প্রার্থীর নাম, ছবি ও প্রতীকের তথ্য থাকবে। আগে ৬টি নমুনা তৈরি করে লেখা ও ছাপার মান যাচাই করুন।</p>
       <p class="small">এটি ব্যক্তিগত তথ্যসম্বলিত ফাইল। PDF শুধু অনুমোদিত ব্যক্তির কাছে রাখুন এবং নিরাপদে সংরক্ষণ করুন। এটি সরকারি পরিচয়পত্র নয়।</p>
-      <button onclick="printBulkVoterSlips(true)">৮টি নমুনা দেখুন / PDF</button>
+      <button onclick="printBulkVoterSlips(true)">৬টি নমুনা দেখুন / PDF</button>
       <button class="secondary" onclick="printBulkVoterSlips(false)">সব ভোটারের স্লিপ তৈরি</button>
       <div id="bulkSlipMsg" class="status hidden"></div>
     </div>
@@ -759,7 +759,7 @@ checkSession();
 async function printBulkVoterSlips(sampleOnly){
   const popup=window.open("about:blank","_blank");
   if(!popup){message("bulkSlipMsg","পপ-আপ বন্ধ আছে। ব্রাউজারের Pop-ups অনুমতি দিয়ে আবার চেষ্টা করুন।",true);return}
-  message("bulkSlipMsg","ভোটারের তথ্য লোড হচ্ছে...");
+  message("bulkSlipMsg","ভোটার ও প্রার্থীর তথ্য লোড হচ্ছে...");
   try{
     const allRows=[];
     const pageSize=500;
@@ -775,12 +775,26 @@ async function printBulkVoterSlips(sampleOnly){
       from+=pageSize;
       if(allRows.length>10000)throw new Error("১০,০০০-এর বেশি রেকর্ড একসঙ্গে তৈরি করা যাচ্ছে না।");
     }
-    if(!allRows.length)throw new Error("কোনো ভোটারের তথ্য পাওয়া যায়নি।");
-    const rows=sampleOnly?allRows.slice(0,8):allRows;
+    if(!allRows.length)throw new Error("কোনো ভোটারের তথ্য পাওয়া যায়নি。");
+    const {data:metaRows,error:metaError}=await db.from("site_content")
+      .select("content_key,content_value")
+      .in("content_key",["candidate","symbol","candidate_photo","symbol_image"]);
+    if(metaError)throw metaError;
+    const meta={};(metaRows||[]).forEach(x=>meta[x.content_key]=x.content_value||"");
+    const candidateName=meta.candidate||"প্রার্থীর নাম নির্ধারিত হয়নি";
+    const symbolName=meta.symbol||"প্রতীক বরাদ্দ হয়নি";
+    const candidatePhoto=meta.candidate_photo||"";
+    const symbolPhoto=meta.symbol_image||"";
+    const rows=sampleOnly?allRows.slice(0,6):allRows;
     const sheets=[];
-    for(let i=0;i<rows.length;i+=8){
-      const slips=rows.slice(i,i+8).map((v,j)=>`
+    for(let i=0;i<rows.length;i+=6){
+      const slips=rows.slice(i,i+6).map((v,j)=>`
         <article class="slip">
+          <div class="candidate">
+            <div class="photo">${candidatePhoto?`<img src="${escapeHTML(candidatePhoto)}" alt="প্রার্থীর ছবি">`:'<span>ছবি</span>'}</div>
+            <div class="candidateText"><strong>${escapeHTML(candidateName)}</strong><small>প্রার্থীর তথ্য</small></div>
+            <div class="symbol">${symbolPhoto?`<img src="${escapeHTML(symbolPhoto)}" alt="প্রতীকের ছবি">`:'<span>প্রতীক</span>'}<small>${escapeHTML(symbolName)}</small></div>
+          </div>
           <h3>ভোটার তথ্য স্লিপ <small>${i+j+1} / ${rows.length}</small></h3>
           <p><b>ভোটারের নাম:</b> ${escapeHTML(v.voter_name)}</p>
           <p><b>পিতার নাম:</b> ${escapeHTML(v.father_name)}</p>
@@ -799,20 +813,29 @@ async function printBulkVoterSlips(sampleOnly){
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
       <style>
       *{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Bengali',sans-serif;color:#111}
-      .sheet{width:210mm;height:297mm;padding:7mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:3mm;page-break-after:always;break-after:page}
+      .sheet{width:210mm;height:297mm;padding:7mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:3mm;page-break-after:always;break-after:page}
       .sheet:last-child{page-break-after:auto;break-after:auto}
-      .slip{border:1px solid #555;padding:3mm;overflow:hidden;display:flex;flex-direction:column;min-height:0}
-      .slip h3{text-align:center;font-size:11pt;margin:0 0 2mm;padding-bottom:1mm;border-bottom:1px solid #888}
-      .slip h3 small{float:right;font-size:7pt;font-weight:400}
-      .slip p{font-size:8.5pt;line-height:1.4;margin:0 0 1.2mm;overflow-wrap:anywhere}
-      .center{font-size:8pt;text-align:center;line-height:1.35;border:1px dashed #777;padding:1.5mm;margin-top:auto}
+      .slip{border:1px solid #555;border-radius:2mm;padding:3mm;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+      .candidate{display:flex;align-items:center;gap:2mm;border-bottom:1px solid #999;padding-bottom:2mm;margin-bottom:2mm;min-height:19mm}
+      .photo,.symbol{width:17mm;height:17mm;flex:0 0 17mm;border:1px solid #aaa;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;font-size:7pt;color:#666}
+      .photo img,.symbol img{width:100%;height:100%;object-fit:contain}
+      .candidateText{flex:1;text-align:center;min-width:0}
+      .candidateText strong{display:block;font-size:11pt;line-height:1.3;overflow-wrap:anywhere}
+      .candidateText small,.symbol small{display:block;font-size:6.5pt;line-height:1.2}
+      .symbol{height:17mm;flex-direction:column}
+      .symbol img{height:12mm}
+      .symbol small{max-width:17mm;overflow-wrap:anywhere}
+      .slip h3{text-align:center;font-size:10pt;margin:0 0 2mm;padding-bottom:1mm;border-bottom:1px solid #bbb}
+      .slip h3 small{float:right;font-size:6.5pt;font-weight:400}
+      .slip p{font-size:9pt;line-height:1.45;margin:0 0 1.5mm;overflow-wrap:anywhere}
+      .center{font-size:8.5pt;text-align:center;line-height:1.35;border:1px dashed #777;padding:1.5mm;margin-top:auto}
       footer{text-align:center;font-size:6.5pt;margin-top:1mm;color:#444}
       @page{size:A4 portrait;margin:0}
       @media screen{body{background:#ddd}.sheet{background:#fff;margin:8mm auto;box-shadow:0 1mm 4mm #888}}
       @media print{.sheet{margin:0;box-shadow:none}}
       </style></head><body>${sheets.join("")}</body></html>`;
     popup.document.open();popup.document.write(doc);popup.document.close();
-    message("bulkSlipMsg",(sampleOnly?"৮টি নমুনা":"মোট "+rows.length+"টি স্লিপ")+" প্রস্তুত। প্রিন্টে গিয়ে Save as PDF নির্বাচন করুন।");
+    message("bulkSlipMsg",(sampleOnly?"৬টি নমুনা":"মোট "+rows.length+"টি স্লিপ")+" প্রস্তুত। প্রিন্টে গিয়ে Save as PDF নির্বাচন করুন।");
     popup.focus();
     setTimeout(()=>popup.print(),1800);
   }catch(e){
