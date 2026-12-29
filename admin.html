@@ -126,6 +126,15 @@ label{font-weight:bold;font-size:14px}
       <button onclick="importCSV()">CSV আপলোড শুরু করুন</button>
       <div id="csvMsg" class="status hidden"></div>
     </div>
+
+    <div class="card">
+      <h3>ভোটার তথ্য স্লিপ PDF</h3>
+      <p class="small">প্রতি A4 পাতায় ৮টি স্লিপ (২ কলাম × ৪ সারি)। আগে ৮টি নমুনা তৈরি করে লেখা ও ছাপার মান যাচাই করুন।</p>
+      <p class="small">এটি ব্যক্তিগত তথ্যসম্বলিত ফাইল। PDF শুধু অনুমোদিত ব্যক্তির কাছে রাখুন এবং নিরাপদে সংরক্ষণ করুন। এটি সরকারি পরিচয়পত্র নয়।</p>
+      <button onclick="printBulkVoterSlips(true)">৮টি নমুনা দেখুন / PDF</button>
+      <button class="secondary" onclick="printBulkVoterSlips(false)">সব ভোটারের স্লিপ তৈরি</button>
+      <div id="bulkSlipMsg" class="status hidden"></div>
+    </div>
   </section>
 
   <section id="tab-gallery" class="tab hidden">
@@ -745,6 +754,73 @@ async function saveVideo(){
 }
 
 checkSession();
+
+/* BULK VOTER INFORMATION SLIPS */
+async function printBulkVoterSlips(sampleOnly){
+  const popup=window.open("about:blank","_blank");
+  if(!popup){message("bulkSlipMsg","পপ-আপ বন্ধ আছে। ব্রাউজারের Pop-ups অনুমতি দিয়ে আবার চেষ্টা করুন।",true);return}
+  message("bulkSlipMsg","ভোটারের তথ্য লোড হচ্ছে...");
+  try{
+    const allRows=[];
+    const pageSize=500;
+    let from=0;
+    while(true){
+      const {data,error}=await db.from("voter_records")
+        .select("id,voter_name,serial_no,voter_no,father_name,mother_name,address")
+        .order("voter_name").range(from,from+pageSize-1);
+      if(error)throw error;
+      const batch=data||[];
+      allRows.push(...batch);
+      if(batch.length<pageSize)break;
+      from+=pageSize;
+      if(allRows.length>10000)throw new Error("১০,০০০-এর বেশি রেকর্ড একসঙ্গে তৈরি করা যাচ্ছে না।");
+    }
+    if(!allRows.length)throw new Error("কোনো ভোটারের তথ্য পাওয়া যায়নি।");
+    const rows=sampleOnly?allRows.slice(0,8):allRows;
+    const sheets=[];
+    for(let i=0;i<rows.length;i+=8){
+      const slips=rows.slice(i,i+8).map((v,j)=>`
+        <article class="slip">
+          <h3>ভোটার তথ্য স্লিপ <small>${i+j+1} / ${rows.length}</small></h3>
+          <p><b>ভোটারের নাম:</b> ${escapeHTML(v.voter_name)}</p>
+          <p><b>পিতার নাম:</b> ${escapeHTML(v.father_name)}</p>
+          <p><b>মাতার নাম:</b> ${escapeHTML(v.mother_name)}</p>
+          <p><b>ক্রমিক নম্বর:</b> ${escapeHTML(v.serial_no)}</p>
+          <p><b>ভোটার নম্বর:</b> ${escapeHTML(v.voter_no)}</p>
+          <p><b>ঠিকানা:</b> ${escapeHTML(v.address)}</p>
+          <div class="center"><b>ভোটকেন্দ্র</b><br>৯৮ নং পশ্চিম বাখরপুর সরকারি প্রাথমিক বিদ্যালয়</div>
+          <footer>তথ্য-সহায়ক স্লিপ — সরকারি পরিচয়পত্র নয়</footer>
+        </article>`).join("");
+      sheets.push(`<section class="sheet">${slips}</section>`);
+    }
+    const doc=`<!doctype html><html lang="bn"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>ভোটার তথ্য স্লিপ</title>
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+      <style>
+      *{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Bengali',sans-serif;color:#111}
+      .sheet{width:210mm;height:297mm;padding:7mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:3mm;page-break-after:always;break-after:page}
+      .sheet:last-child{page-break-after:auto;break-after:auto}
+      .slip{border:1px solid #555;padding:3mm;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+      .slip h3{text-align:center;font-size:11pt;margin:0 0 2mm;padding-bottom:1mm;border-bottom:1px solid #888}
+      .slip h3 small{float:right;font-size:7pt;font-weight:400}
+      .slip p{font-size:8.5pt;line-height:1.4;margin:0 0 1.2mm;overflow-wrap:anywhere}
+      .center{font-size:8pt;text-align:center;line-height:1.35;border:1px dashed #777;padding:1.5mm;margin-top:auto}
+      footer{text-align:center;font-size:6.5pt;margin-top:1mm;color:#444}
+      @page{size:A4 portrait;margin:0}
+      @media screen{body{background:#ddd}.sheet{background:#fff;margin:8mm auto;box-shadow:0 1mm 4mm #888}}
+      @media print{.sheet{margin:0;box-shadow:none}}
+      </style></head><body>${sheets.join("")}</body></html>`;
+    popup.document.open();popup.document.write(doc);popup.document.close();
+    message("bulkSlipMsg",(sampleOnly?"৮টি নমুনা":"মোট "+rows.length+"টি স্লিপ")+" প্রস্তুত। প্রিন্টে গিয়ে Save as PDF নির্বাচন করুন।");
+    popup.focus();
+    setTimeout(()=>popup.print(),1800);
+  }catch(e){
+    popup.close();
+    message("bulkSlipMsg","তৈরি করা যায়নি: "+(e.message||e),true);
+  }
+}
+
 </script>
 </body>
 </html>
